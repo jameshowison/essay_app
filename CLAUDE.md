@@ -28,6 +28,7 @@ disagree, this section wins.
 | `macos` + `DEV_VIEWPORT=667x375` | desktop at iPhone SE landscape | phone layout (not built yet) |
 | `dev-ipad` | iOS Simulator, iPad | tablet layout, touch |
 | `dev-iphone-se` | iOS Simulator, iPhone SE | smallest phone |
+| `Hazel iPad` | physical iPad Air (5th gen), USB | real-device check: `bash scripts/ios_device_install.sh "Hazel iPad"` (release, installs over the top; stop the `dev-ipad` run first, they share `build/ios/`) |
 | `chrome` / `web-server` | web | web checks; build with `flutter build web --base-href /<subpath>/` |
 
 - App id: Android `name.howison.essay_app`; iOS/macOS bundle id
