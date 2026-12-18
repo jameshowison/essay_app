@@ -73,11 +73,12 @@ const Map<Family, List<Shade>> familyShades = {
       dark: 0xFF5A9EF0,
       glow: 0xFFCEE5FE,
     ),
+    // Was teal (#14B8A6); it read as green, so cyan-blue (owner, 2026-12-18).
     Shade(
-      fill: 0xFF14B8A6,
-      pale: 0xFFBDEBE6,
-      dark: 0xFF0E8577,
-      glow: 0xFF95DFD7,
+      fill: 0xFF0EA5E9,
+      pale: 0xFFBAE6FD,
+      dark: 0xFF0369A1,
+      glow: 0xFF7DD3FC,
     ),
     Shade(
       fill: 0xFF1E3A8A,

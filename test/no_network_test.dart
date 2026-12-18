@@ -18,8 +18,9 @@ void main() {
       final lines = f.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         final code = lines[i].split('//').first; // comments may name them
-        if (banned.hasMatch(code))
+        if (banned.hasMatch(code)) {
           hits.add('${f.path}:${i + 1}: ${lines[i].trim()}');
+        }
       }
     }
     expect(hits, isEmpty);

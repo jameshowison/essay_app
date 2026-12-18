@@ -1,0 +1,69 @@
+{
+  "id": "violin-recital",
+  "templateId": "poster-long-intro",
+  "title": "My First Recital",
+  "personal": true,
+  "readingLevel": "advanced",
+  "ageTarget": "12+",
+  "prompt": "Oscar Levant, a pianist and movie actor, said, “Happiness is not something you experience, it’s something you remember.” Describe an event that you are happy to remember. Provide specific examples and details to support why this event was a special memory.",
+  "promptSource": "6th grade entrance essay prompt",
+  "paragraphs": [
+    [
+      {
+        "text": "Oscar Levant said that happiness is not something you experience but something you remember, and I did not understand that until the night of my first recital."
+      },
+      {
+        "text": "I had practiced the same piece for four months, and backstage my hands shook so much that my bow rattled against the strings."
+      },
+      {
+        "text": "My whole family sat in the third row, and my grandmother had driven three hours to be there."
+      },
+      {
+        "text": "That night is a memory I am happy to keep because I discovered I could keep going after a mistake, and because I saw how music could connect me to the people I love."
+      }
+    ],
+    [
+      {
+        "text": "The first surprise of the night was a wrong note."
+      },
+      {
+        "text": "Halfway through the piece, my finger slipped, and a sour note rang out across the silent auditorium."
+      },
+      {
+        "text": "In that second I wanted to stop, but I kept playing, and I realized that the audience would remember how the song ended, not one note in the middle.",
+        "tip": "In that second"
+      },
+      {
+        "text": "Finishing that piece taught me more than playing it perfectly ever could have."
+      }
+    ],
+    [
+      {
+        "text": "Even more important was what happened after the last note.",
+        "tip": "Even more important"
+      },
+      {
+        "text": "When I lowered my bow, my grandmother was the first person standing, clapping with her hands high above her head and tears on her cheeks."
+      },
+      {
+        "text": "Seeing her face showed me that my music was not only mine; it was a way to give something back to the people who had listened to months of squeaky practice.",
+        "tip": "Seeing her face showed me"
+      },
+      {
+        "text": "A standing ovation from one person meant more than any trophy."
+      }
+    ],
+    [
+      {
+        "text": "That recital showed me that one mistake cannot ruin a moment and that music connects me to my family."
+      },
+      {
+        "text": "While it was happening I was mostly nervous, but every time I remember it now, I feel the happiness I was too scared to notice that night, which is exactly what Levant meant.",
+        "tip": "While it was happening"
+      },
+      {
+        "text": "My violin still squeaks sometimes, but now I know that’s the sound of learning."
+      }
+    ]
+  ]
+}

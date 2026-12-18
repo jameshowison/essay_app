@@ -1,0 +1,70 @@
+{
+  "id": "grandmas-kitchen",
+  "templateId": "poster-long-intro",
+  "title": "Grandma's Secret Recipe",
+  "personal": true,
+  "readingLevel": "core",
+  "ageTarget": "11",
+  "prompt": "Oscar Levant, a pianist and movie actor, said, “Happiness is not something you experience, it’s something you remember.” Describe an event that you are happy to remember. Provide specific examples and details to support why this event was a special memory.",
+  "promptSource": "6th grade entrance essay prompt",
+  "paragraphs": [
+    [
+      {
+        "text": "The kitchen smelled like cinnamon and warm butter the morning Grandma taught me her secret recipe."
+      },
+      {
+        "text": "Every winter, my grandmother visits for two weeks, and she always makes cinnamon rolls."
+      },
+      {
+        "text": "Last year, for the first time, she let me help from start to finish."
+      },
+      {
+        "text": "That morning is one of my happiest memories because Grandma trusted me with something important, and she shared stories I had never heard before."
+      }
+    ],
+    [
+      {
+        "text": "First, Grandma trusted me with the most important step.",
+        "tip": "First,"
+      },
+      {
+        "text": "She handed me the rolling pin and showed me how to roll the dough so thin I could almost see the counter through it."
+      },
+      {
+        "text": "This made me feel proud, because she had never let anyone else touch her dough.",
+        "tip": "This made me feel"
+      },
+      {
+        "text": "That rolling pin felt like a promotion."
+      }
+    ],
+    [
+      {
+        "text": "Another reason I treasure that morning is the stories she told while the rolls baked.",
+        "tip": "Another reason"
+      },
+      {
+        "text": "She told me how her own mother made the same recipe in a tiny apartment with no oven timer, just a song she sang to count the minutes."
+      },
+      {
+        "text": "Hearing that showed me the recipe is more than food; it connects me to people I never met.",
+        "tip": "Hearing that showed me"
+      },
+      {
+        "text": "Now I know the song too."
+      }
+    ],
+    [
+      {
+        "text": "In the end, that morning gave me Grandma's trust and a piece of our family's story.",
+        "tip": "In the end,"
+      },
+      {
+        "text": "Oscar Levant said happiness is something you remember, and this memory proves it, because it gets sweeter every time I think about it."
+      },
+      {
+        "text": "Someday I will hum that song in my own kitchen while the cinnamon rolls bake."
+      }
+    ]
+  ]
+}

@@ -57,15 +57,24 @@ class Progress {
     });
   }
 
-  factory Progress.fromJson(Map<String, Object?> j) => Progress({
-    for (final e in (j['stars'] as Map? ?? const {}).entries)
-      e.key as String: {
-        for (final l in (e.value as Map).entries)
-          int.parse(l.key as String): l.value as int,
-      },
-  });
+  /// Version 2 added Level 4, Conclusion (2026-12-18). Older files'
+  /// Levels 4 and 5 move up to 5 and 6.
+  static const version = 2;
+
+  factory Progress.fromJson(Map<String, Object?> j) {
+    final old = ((j['version'] as int?) ?? 1) < 2;
+    int moved(int l) => old && l >= 4 ? l + 1 : l;
+    return Progress({
+      for (final e in (j['stars'] as Map? ?? const {}).entries)
+        e.key as String: {
+          for (final l in (e.value as Map).entries)
+            moved(int.parse(l.key as String)): l.value as int,
+        },
+    });
+  }
 
   Map<String, Object?> toJson() => {
+    'version': version,
     'stars': {
       for (final e in stars.entries)
         e.key: {for (final l in e.value.entries) '${l.key}': l.value},

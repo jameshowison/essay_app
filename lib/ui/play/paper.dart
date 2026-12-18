@@ -36,11 +36,16 @@ class EmptySlots extends StatelessWidget {
     required this.game,
     required this.onDrop,
     this.slotSize = const Size(230, 64),
+    this.named = true,
   });
 
   final GameState game;
   final ValueChanged<String> onDrop;
   final Size slotSize;
+
+  /// Each box shows its type's name and job, in every level, to re-teach
+  /// the types (owner, 2026-12-18). A phone layout may turn this off.
+  final bool named;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +54,6 @@ class EmptySlots extends StatelessWidget {
     final spec = game.currentSpec;
     final next = game.nextSlot(game.current);
     if (next == null) return const SizedBox.shrink();
-    final named = game.round.level.namedSlots;
     return Wrap(
       spacing: 16,
       runSpacing: 16,
@@ -142,10 +146,43 @@ class _Slot extends StatelessWidget {
       ),
     );
     if (!isNext) return box(false);
-    return DragTarget<String>(
-      onWillAcceptWithDetails: (_) => true,
-      onAcceptWithDetails: (d) => onDrop(d.data),
-      builder: (context, candidates, _) => box(candidates.isNotEmpty),
+    return _KeepInView(
+      child: DragTarget<String>(
+        onWillAcceptWithDetails: (_) => true,
+        onAcceptWithDetails: (d) => onDrop(d.data),
+        builder: (context, candidates, _) => box(candidates.isNotEmpty),
+      ),
     );
   }
+}
+
+/// Scrolls the paper so the glowing box is on screen when it becomes the
+/// next one. Placed sentences and the thesis strip push it down, and a
+/// child can't drag to a box below the fold.
+class _KeepInView extends StatefulWidget {
+  const _KeepInView({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepInView> createState() => _KeepInViewState();
+}
+
+class _KeepInViewState extends State<_KeepInView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || Scrollable.maybeOf(context) == null) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

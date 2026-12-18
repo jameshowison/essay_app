@@ -1,5 +1,5 @@
 {
-  "_about": "Every file under assets/ with its source and licence (TECH_GUIDE.md \u00a73.5). test/asset_catalog_test.dart keeps this complete.",
+  "_about": "Every file under assets/ with its source and licence (TECH_GUIDE.md §3.5). test/asset_catalog_test.dart keeps this complete.",
   "files": {
     "assets/fonts/AtkinsonHyperlegible-Bold.ttf": {
       "source": "https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible",
@@ -55,6 +55,30 @@
     },
     "assets/branding/icon_foreground.png": {
       "source": "Rendered from AxolotlLogoPainter by tool/render_logo_test.dart; artwork after docs/design/axolotl-sprites (owner-supplied, original, free to use and adapt)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/templates/poster-long-intro.json": {
+      "source": "Owner's leveled-essays.json (2026-12-18), intro shape",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/biscuit.json": {
+      "source": "Owner's leveled-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/grandmas-kitchen.json": {
+      "source": "Owner's leveled-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/pancake-disaster.json": {
+      "source": "Owner's leveled-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/violin-recital.json": {
+      "source": "Owner's leveled-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/longer-recess.json": {
+      "source": "Owner's leveled-essays.json (2026-12-18)",
       "licence": "GPL-3.0-only (project)"
     }
   }

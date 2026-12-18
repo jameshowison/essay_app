@@ -29,28 +29,6 @@ example essays.
   builder**, and **AI-file export and import**. `lib/core/validate.dart`
   already holds the validator the import will use.
 
-## From the owner's iPad playtest (2026-12-18)
-
-Transcripts: `docs/feedback/2026-12-18-voice-memos.md` (memo numbers below).
-Memo 32 (a pile card wiggling after a right drop) is fixed.
-
-- **Teach at the moment of success.** Level done could say something about
-  the sentences just placed, e.g. that the thesis is the most important
-  (26). On Level 4, a later-paragraph card left in the pile is a win to
-  celebrate and name: "that one was a topic sentence" (31).
-- **Is the level-done screen needed?** Celebrate on the paper, with the
-  sentences in place, so a parent can ask the child to read it back (27).
-- **Show the thesis above body paragraphs**, so a child can tie each body
-  paragraph to it (28).
-- **A Level 3.5 for the conclusion** before the whole essay (29).
-- **Names in Level 4's boxes.** Level 4 shows numbered boxes only, by
-  design (DESIGN.md §4), and the owner missed "Hook" on the yellow box and
-  wanted reminders in the numbered boxes (30, 33). Perhaps a faint name in
-  the box, or name on tap.
-- **Reflection's color** "feels green; should be closer to blue" (34). In
-  the code Reflection is the conclusion family's purple (#7C3AED); teal is
-  Commentary. Check on the iPad which box looked green.
-
 ## Decided 2026-12-18 (owner)
 
 - Bright storyboard colors, not the example file's pastels.
@@ -58,6 +36,13 @@ Memo 32 (a pile card wiggling after a right drop) is fixed.
 - The Level 4/5 pile mix (one later sentence, two distractors per
   paragraph) stays, and so does mixing personal essays into Level 5.
 - The star thresholds (0 wrong = 3, 1–2 = 2, more = 1) are fine for now.
+- From the iPad playtest (memos in `docs/feedback/2026-12-18-voice-memos.md`),
+  all built: six levels with Conclusion as Level 4 (saved stars for old
+  Levels 4–5 move up); every box named in every level on the tablet; the
+  thesis pinned above body paragraphs and the conclusion; a star sentence
+  with why it matters in each cheer; a cheer for a later sentence rightly
+  left in the pile; level done on the paper, not a separate screen;
+  Commentary cyan-blue (#0EA5E9), not teal; the pile wiggle bug fixed.
 - Axolotl sprites instead of GIFs. The logo is the leucistic calculating
   axolotl (docs/design/axolotl-sprites/README.md, "In the app").
 

@@ -1,0 +1,70 @@
+{
+  "id": "biscuit",
+  "templateId": "poster-long-intro",
+  "title": "The Day We Got Biscuit",
+  "personal": true,
+  "readingLevel": "starter",
+  "ageTarget": "10",
+  "prompt": "Oscar Levant, a pianist and movie actor, said, “Happiness is not something you experience, it’s something you remember.” Describe an event that you are happy to remember. Provide specific examples and details to support why this event was a special memory.",
+  "promptSource": "6th grade entrance essay prompt",
+  "paragraphs": [
+    [
+      {
+        "text": "Some days you remember forever."
+      },
+      {
+        "text": "Last spring, my family went to the animal shelter."
+      },
+      {
+        "text": "We came home with a puppy named Biscuit."
+      },
+      {
+        "text": "That day makes me happy because I got a new best friend and my family was all together."
+      }
+    ],
+    [
+      {
+        "text": "First, Biscuit became my best friend right away.",
+        "tip": "First,"
+      },
+      {
+        "text": "In the car, he fell asleep in my lap and snored like a tiny tractor."
+      },
+      {
+        "text": "This made me feel like he had already picked me.",
+        "tip": "This made me feel"
+      },
+      {
+        "text": "From that moment on, he was mine."
+      }
+    ],
+    [
+      {
+        "text": "Also, that day brought my whole family together.",
+        "tip": "Also,"
+      },
+      {
+        "text": "That night, we all sat on the kitchen floor and laughed while Biscuit chased his own tail."
+      },
+      {
+        "text": "This means a lot to me because we are usually too busy to sit together.",
+        "tip": "This means"
+      },
+      {
+        "text": "Biscuit gave us a reason to slow down."
+      }
+    ],
+    [
+      {
+        "text": "In the end, the day we got Biscuit gave me a best friend and a happy family night.",
+        "tip": "In the end,"
+      },
+      {
+        "text": "Oscar Levant said happiness is something you remember, and I think he is right."
+      },
+      {
+        "text": "Every time Biscuit snores, I remember that car ride and smile again."
+      }
+    ]
+  ]
+}

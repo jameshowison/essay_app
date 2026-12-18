@@ -58,6 +58,17 @@ List<String> validateTemplate(EssayTemplate t) {
         'needs a reason (shown as the hint).',
       );
     }
+    if (p.spotlight != null && p.spotlightSlot == null) {
+      problems.add(
+        'Template “${t.name}”, ${p.name}: the spotlight “${p.spotlight}” '
+        'isn’t one of its slots.',
+      );
+    }
+    if (p.spotlight != null && (p.spotlightWhy ?? '').trim().isEmpty) {
+      problems.add(
+        'Template “${t.name}”, ${p.name}: the spotlight needs a “why” line.',
+      );
+    }
   }
   return problems;
 }

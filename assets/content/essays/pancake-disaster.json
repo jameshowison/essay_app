@@ -1,0 +1,69 @@
+{
+  "id": "pancake-disaster",
+  "templateId": "poster-long-intro",
+  "title": "The Great Pancake Disaster",
+  "personal": true,
+  "readingLevel": "stretch",
+  "ageTarget": "12",
+  "prompt": "Oscar Levant, a pianist and movie actor, said, “Happiness is not something you experience, it’s something you remember.” Describe an event that you are happy to remember. Provide specific examples and details to support why this event was a special memory.",
+  "promptSource": "6th grade entrance essay prompt",
+  "paragraphs": [
+    [
+      {
+        "text": "Nothing says “Happy Mother’s Day” like a smoke alarm at six in the morning."
+      },
+      {
+        "text": "Last May, my little brother and I decided to surprise Mom with breakfast in bed."
+      },
+      {
+        "text": "We had never made pancakes without help, but we were sure it couldn’t be that hard."
+      },
+      {
+        "text": "It turned into a total disaster, but it is one of my favorite memories because it showed me how much my family can laugh together and how much my mom values effort over perfection."
+      }
+    ],
+    [
+      {
+        "text": "First, the disaster turned into the funniest morning our family has ever had.",
+        "tip": "First,"
+      },
+      {
+        "text": "The first pancake stuck, the second one burned, and when the smoke alarm went off, my brother tried to silence it by waving a spatula covered in batter."
+      },
+      {
+        "text": "Instead of yelling, Dad laughed so hard he had to sit on the floor, and that laughter turned a mess into a story we tell at every holiday.",
+        "tip": "Instead of"
+      },
+      {
+        "text": "Some of the best memories start with something going wrong."
+      }
+    ],
+    [
+      {
+        "text": "The morning also showed me that my mom cares more about effort than perfection."
+      },
+      {
+        "text": "When we finally brought her a plate of three lumpy, half-black pancakes, she ate every bite and said they were the best she had ever tasted."
+      },
+      {
+        "text": "At first I thought she was just being nice, but now I understand she was tasting how hard we had tried, not the burnt edges.",
+        "tip": "At first"
+      },
+      {
+        "text": "That plate was a gift because of what it meant, not how it looked."
+      }
+    ],
+    [
+      {
+        "text": "Looking back, our pancake disaster taught me that laughter and love matter more than getting things right.",
+        "tip": "Looking back,"
+      },
+      {
+        "text": "Oscar Levant said happiness is something you remember, and I think that is why this morning feels happier now than it did while the smoke alarm was beeping."
+      },
+      {
+        "text": "Every Mother’s Day, Mom still asks for “the special pancakes,” and every year we try a little less hard to get them right."
+      }
+    ]
+  ]
+}

@@ -8,7 +8,19 @@ The app loads every file in these two folders, so no list needs updating.
 - `essays/<id>.json`: one essay on a template.
 
 The examples were converted on 2026-12-18 from the owner's
-`example-essays.json`.
+`example-essays.json` and `leveled-essays.json`.
+
+Templates:
+
+- `poster`: Intro (Hook, Background, Thesis), Body 1 and Body 2 (Topic,
+  Detail, Commentary, Wrap-up), Conclusion (Restated thesis, Reflection,
+  Closing thought).
+- `poster-long-intro`: the same, with two Background sentences in the
+  intro. The leveled personal essays use it.
+
+Each template paragraph names a `spotlight`: its star sentence type and
+a `why` line, shown when the paragraph is done. The intro's spotlight is
+the thesis, pinned above the body paragraphs and the conclusion.
 
 ## Adding an example essay
 
@@ -38,8 +50,11 @@ should match the id. Then fill in one sentence per slot:
   bold on Level 3.
 - `hint` is optional. It replaces the default hint shown after a wrong drop.
 - `personal: true` marks an "about me" essay.
-- Level 5 borrows sentences from another essay on the same template, so a
-  template needs at least two essays.
+- Optional, kept for later and not shown yet: `readingLevel` (`starter`
+  age 10, `core` 11, `stretch` 12, `advanced` 12+), `ageTarget`, and
+  `prompt` / `promptSource` (the writing prompt the essay answers).
+- Level 6 (Mix-up) borrows sentences from another essay on the same
+  template, so a template needs at least two essays.
 
 `flutter test test/content_test.dart` checks every file: each slot is
 filled, each tip is a prefix of its sentence, and every type exists.

@@ -32,7 +32,7 @@ class PlayCard {
   final String typeId;
   final Sentence sentence;
 
-  /// Set for a Level 5 distractor: the title of the essay it came from.
+  /// Set for a Level 6 distractor: the title of the essay it came from.
   final String? fromEssay;
 
   bool get isDistractor => fromEssay != null;
@@ -54,7 +54,7 @@ class Round {
   Round._(this.template, this.essay, this.level, this.scope, this.cards);
 
   /// Builds a round. [distractorSource] is another essay on the same
-  /// template, needed for Level 5 only.
+  /// template, needed for Level 6 only.
   factory Round.build({
     required EssayTemplate template,
     required Essay essay,
@@ -189,7 +189,7 @@ class GameState {
   bool get isLevelDone => round.scope.every(isParagraphDone);
 
   /// What the pile shows now: the current paragraph's sentences and
-  /// distractors, plus a few from later paragraphs (Level 4+).
+  /// distractors, plus a few from later paragraphs (Level 5+).
   List<PlayCard> get pile {
     final mine = [
       for (final c in remaining)
@@ -205,6 +205,13 @@ class GameState {
         if (shown.contains(c)) c,
     ];
   }
+
+  /// Once [current] is done: the later paragraphs' sentences that sat in
+  /// its pile and were rightly left out (Level 5+). Worth a cheer.
+  List<PlayCard> get leftOut => [
+    for (final c in pile)
+      if (!c.isDistractor && c.paragraph > current) c,
+  ];
 
   /// The paragraph to move to after [current] is done, if any is left.
   int? get nextUnfinished {
@@ -263,7 +270,7 @@ class GameState {
     return DropResult._(_copy(placed: next), ok: true);
   }
 
-  /// Drop [cardId] in the Level 5 "Doesn't belong" bin.
+  /// Drop [cardId] in the Level 6 "Doesn’t belong" bin.
   DropResult dropOnBin(String cardId) {
     final card = round.card(cardId);
     if (!card.isDistractor) {

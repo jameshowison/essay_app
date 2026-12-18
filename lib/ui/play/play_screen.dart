@@ -9,10 +9,11 @@ import '../celebrate/axolotl_sprite.dart';
 import '../theme/app_theme.dart';
 import 'cheer.dart';
 import 'essay_map.dart';
-import 'level_done_screen.dart';
+import 'level_done.dart';
 import 'order_strip.dart';
 import 'paper.dart';
 import 'pile.dart';
+import 'spotlight.dart';
 
 /// The play screen. Drag and focus state live in [playProvider], above the
 /// essay map, order strip, paper and pile, so a layout only arranges them.
@@ -30,24 +31,30 @@ class PlayScreen extends ConsumerWidget {
     final play = ref.watch(provider);
     final ctl = ref.read(provider.notifier);
 
-    ref.listen(provider.select((s) => s.finished), (_, done) {
-      if (!done) return;
-      // Capture now: the route builder runs again on later rebuilds, after
-      // this screen (and its ref) is gone.
-      final screen = LevelDoneScreen(
-        roundKey: roundKey,
-        game: ref.read(provider).game,
-        stars: ctl.stars,
-      );
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          settings: RouteSettings(name: 'level ${roundKey.level} done'),
-          builder: (_) => screen,
+    final game = play.game;
+    if (play.finished) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              _TopBar(play: play, onHint: null),
+              Expanded(
+                child: _FinishedLayout(
+                  play: play,
+                  ctl: ctl,
+                  profileId: roundKey.profileId,
+                ),
+              ),
+              LevelDoneActions(
+                game: game,
+                roundKey: roundKey,
+                onPlayAgain: ctl.restart,
+              ),
+            ],
+          ),
         ),
       );
-    });
-
-    final game = play.game;
+    }
     return Scaffold(
       body: SafeArea(
         child: Stack(
@@ -109,19 +116,7 @@ class _TabletLayout extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Neutral.sheet,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: const [
-                  BoxShadow(color: Neutral.line, offset: Offset(0, 1)),
-                  BoxShadow(
-                    color: Neutral.shadow,
-                    blurRadius: 24,
-                    offset: Offset(0, 8),
-                  ),
-                ],
-              ),
+            child: _Sheet(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(32, 24, 32, 120),
                 child: Column(
@@ -152,6 +147,10 @@ class _TabletLayout extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (ThesisStrip.showsFor(game)) ...[
+                      const SizedBox(height: 12),
+                      ThesisStrip(game: game),
+                    ],
                     const SizedBox(height: 16),
                     OrderStrip(game: game),
                     const SizedBox(height: 22),
@@ -180,11 +179,84 @@ class _TabletLayout extends StatelessWidget {
   }
 }
 
+/// Level done: the essay map, the finished paper, and the cheer where the
+/// pile was.
+class _FinishedLayout extends StatelessWidget {
+  const _FinishedLayout({
+    required this.play,
+    required this.ctl,
+    required this.profileId,
+  });
+
+  final PlayState play;
+  final PlayController ctl;
+  final String profileId;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = play.game;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 150,
+            child: SingleChildScrollView(
+              child: EssayMap(game: game, onJump: (_) {}),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: _Sheet(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
+                child: FinishedPaper(game: game),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 300,
+            child: LevelDonePanel(
+              game: game,
+              stars: ctl.stars,
+              profileId: profileId,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The paper's sheet: white, rounded, softly lifted.
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: Neutral.sheet,
+      borderRadius: BorderRadius.circular(18),
+      boxShadow: const [
+        BoxShadow(color: Neutral.line, offset: Offset(0, 1)),
+        BoxShadow(color: Neutral.shadow, blurRadius: 24, offset: Offset(0, 8)),
+      ],
+    ),
+    child: child,
+  );
+}
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.play, required this.onHint});
 
   final PlayState play;
-  final VoidCallback onHint;
+
+  /// Null once the level is done: no Hint button.
+  final VoidCallback? onHint;
 
   @override
   Widget build(BuildContext context) {
@@ -256,13 +328,15 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 16),
-          OutlinedButton.icon(
-            key: const ValueKey('hint'),
-            onPressed: onHint,
-            icon: const Icon(Icons.lightbulb_outline),
-            label: const Text('Hint'),
-          ),
+          if (onHint != null) ...[
+            const SizedBox(width: 16),
+            OutlinedButton.icon(
+              key: const ValueKey('hint'),
+              onPressed: onHint,
+              icon: const Icon(Icons.lightbulb_outline),
+              label: const Text('Hint'),
+            ),
+          ],
           const SizedBox(width: 8),
         ],
       ),

@@ -131,13 +131,25 @@ class PlayController extends Notifier<PlayState> {
       bouncedCardId: () => null,
       draggingCardId: () => null,
       focusedCardId: () => null,
-      cheerFor: r.paragraphDone ? () => r.state.current : null,
+      // The last paragraph has no quick cheer: the level-done celebration
+      // happens on the paper (owner, 2026-12-18).
+      cheerFor: r.paragraphDone && !r.levelDone ? () => r.state.current : null,
+      finished: r.levelDone,
     );
-    if (r.levelDone) _recordStars();
+    if (r.levelDone) {
+      activityLog.add('level done, $stars stars');
+      _recordStars();
+    }
+  }
+
+  /// Play the same round again from the start.
+  void restart() {
+    activityLog.add('tapped Play again');
+    state = build();
   }
 
   /// "On to …" on the quick cheer: on to the next unfinished paragraph, or
-  /// the level-done screen.
+  /// the level-done celebration.
   void continueAfterCheer() {
     final g = state.game;
     final next = g.nextUnfinished;

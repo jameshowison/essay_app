@@ -18,7 +18,11 @@ class RunningParagraph extends StatelessWidget {
     required this.colors,
     this.fontSize = 24,
     this.textKey,
+    this.indent = true,
   });
+
+  /// Indent the first line, as a paragraph. Off for a quoted sentence.
+  final bool indent;
 
   /// (type id, sentence), in slot order.
   final List<(String, Sentence)> sentences;
@@ -39,9 +43,9 @@ class RunningParagraph extends StatelessWidget {
       color: Neutral.ink,
     );
     // Two em spaces indent the first line.
-    final spans = <TextSpan>[const TextSpan(text: '\u2003\u2003')];
+    final spans = <TextSpan>[if (indent) const TextSpan(text: '\u2003\u2003')];
     final bands = <(int, int, Color)>[];
-    var at = 2;
+    var at = indent ? 2 : 0;
     for (final (i, (typeId, s)) in sentences.indexed) {
       final shade = colors[typeId];
       final (tip, rest) = s.split;

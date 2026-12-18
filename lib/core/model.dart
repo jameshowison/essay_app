@@ -58,11 +58,18 @@ class ParagraphSpec {
     required this.slots,
     this.orderMatters = false,
     this.orderReason,
+    this.spotlight,
+    this.spotlightWhy,
   });
 
   final String id;
   final String name;
   final Family family;
+
+  /// The paragraph's star sentence type (Intro: the thesis), spotlighted
+  /// with [spotlightWhy] when the paragraph is done (owner, 2026-12-18).
+  final String? spotlight;
+  final String? spotlightWhy;
 
   /// Sentence type ids, in order. Repeats are allowed (two Details).
   final List<String> slots;
@@ -80,6 +87,8 @@ class ParagraphSpec {
     slots: (j['slots'] as List).cast<String>(),
     orderMatters: (j['orderMatters'] as bool?) ?? false,
     orderReason: j['orderReason'] as String?,
+    spotlight: (j['spotlight'] as Map?)?['type'] as String?,
+    spotlightWhy: (j['spotlight'] as Map?)?['why'] as String?,
   );
 
   Map<String, Object?> toJson() => {
@@ -89,7 +98,15 @@ class ParagraphSpec {
     'slots': slots,
     if (orderMatters) 'orderMatters': true,
     if (orderReason != null) 'orderReason': orderReason,
+    if (spotlight != null)
+      'spotlight': {'type': spotlight, 'why': ?spotlightWhy},
   };
+
+  /// The slot holding the spotlight sentence, if any.
+  int? get spotlightSlot {
+    final i = spotlight == null ? -1 : slots.indexOf(spotlight!);
+    return i < 0 ? null : i;
+  }
 }
 
 /// A structure: paragraphs, and the sentence types their slots use.
@@ -110,6 +127,18 @@ class EssayTemplate {
   final List<ParagraphSpec> paragraphs;
 
   SentenceType type(String id) => types.firstWhere((t) => t.id == id);
+
+  /// Where the thesis sits: the intro paragraph's spotlight. Pinned above
+  /// the body paragraphs and the conclusion (owner, 2026-12-18).
+  ({int paragraph, int slot})? get thesisSpot {
+    for (final (i, p) in paragraphs.indexed) {
+      final s = p.spotlightSlot;
+      if (p.family == Family.intro && s != null) {
+        return (paragraph: i, slot: s);
+      }
+    }
+    return null;
+  }
 
   factory EssayTemplate.fromJson(Map<String, Object?> j) => EssayTemplate(
     id: j['id'] as String,
@@ -222,7 +251,7 @@ class ContentLibrary {
   EssayTemplate template(String id) => templates.firstWhere((t) => t.id == id);
   Essay essay(String id) => essays.firstWhere((e) => e.id == id);
 
-  /// Other essays on the same template: the source of Level 5 distractors.
+  /// Other essays on the same template: the source of Level 6 distractors.
   List<Essay> siblings(Essay e) => [
     for (final o in essays)
       if (o.templateId == e.templateId && o.id != e.id) o,

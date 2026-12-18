@@ -16,7 +16,7 @@ This document fixes the **design**. Technology is covered in TECH_GUIDE.md.
 |---|---|---|
 | Tablet play screen | **Layout C**: one paragraph at a time; essay map column on the left, order strip with arrows on top, sentences running together at real length, pile on the right | §3 · canvas "CHOSEN · iPad" |
 | Sentence names | Only in the order strip (`Topic → Detail → …`) and empty slots; never inside the running paragraph | §3 |
-| Levels | Five: Color match → Name the sentence → Body paragraphs → Whole essay → Mix-up | §4 |
+| Levels | Six: Color match → Name the sentence → Body paragraphs → Conclusion → Whole essay → Mix-up | §4 |
 | Feedback | Bounce-back + hint (no red X); quick cheer GIF per paragraph; bigger GIF + Read it to me per level | §5 |
 | Phone, landscape | **Phone C**: focus pane on **top**; squashed essay map (bars only); strip names only the next slot; sentences shortened **only when the paragraph won't fit**; pile of one-line chips, the one in focus outlined with a grip, the rest greyed; no hidden drawers | §3a · canvas "CHOSEN · Phones" |
 | Phone, portrait | Same regions stacked, same squashed essay map beside the paper, focus pane at the **bottom**; tap a card to read it, drag it up | §3a — designed; **open:** ship both orientations or one |
@@ -96,17 +96,25 @@ hidden drawers**: everything stays on screen, so it feels like the iPad.
 - Tablet-sized space keeps layout C (§3); in between, the breakpoint choice is
   an implementation detail, but prefer the tablet layout whenever it fits.
 
-## 4. Levels (all five apply to every template)
+## 4. Levels (all six apply to every template)
 | # | Name | Cards | Slots / strip | Extra |
 |---|------|-------|---------------|-------|
 | 1 | Color match | colored | colored, named, job line | coach line: match the colors |
 | 2 | Name the sentence | white; turns its slot's color when placed correctly | colored, named, job line | |
 | 3 | Body paragraphs | white; transition words **bold** (rest regular) | colored, named, job line | body paragraph(s) |
-| 4 | Whole essay | white | colored, **no names**; strip pills blank | pile also holds sentences for later paragraphs |
-| 5 | Mix-up | white | colored, no names | "Doesn't belong" bin; distractors borrowed from another essay using the **same template** |
+| 4 | Conclusion | white; transition words **bold** | colored, named, job line | the conclusion |
+| 5 | Whole essay | white | colored, named, job line | pile also holds sentences for later paragraphs |
+| 6 | Mix-up | white | colored, named, job line | "Doesn't belong" bin; distractors borrowed from another essay using the **same template** |
 
 Levels 1–2 use the first paragraph of the template; Level 3 uses every body
-paragraph, one at a time (decided 2026-12-18); Levels 4–5 the whole essay. Level 5 needs ≥ 2 essays on that template.
+paragraph, one at a time; Level 4 the conclusion; Levels 5–6 the whole
+essay. Level 6 needs ≥ 2 essays on that template.
+
+Decided 2026-12-18 (owner's iPad playtest): the Conclusion level was added
+between Body paragraphs and Whole essay. **Every box names its type and job
+in every level** on the tablet, to re-teach the types (Levels 4–5 used to
+show numbers only). The **thesis is pinned** above every body paragraph and
+the conclusion, so a child can tie each back to it.
 
 ## 5. Feedback
 - **Wrong drop:** card slides back to the pile; a hint bubble explains the
@@ -115,14 +123,22 @@ paragraph, one at a time (decided 2026-12-18); Levels 4–5 the whole essay. Lev
   - Any sentence may carry a custom hint written by the grown-up / AI.
   - For **order-matters** slots, the grown-up's reason is the hint when she swaps them.
 - **Paragraph done:** quick cheer — a short GIF, "Body 1 done!", the paragraph's
-  colors, "On to …" button.
-- **Level done:** bigger GIF, stars, the finished paragraph(s) in color,
-  **Read it to me** (iPad voice), Next level.
+  colors, its **star sentence** (Intro: the thesis; Body: the topic
+  sentence; Conclusion: the restated thesis) with why it matters, and "On to
+  …" button. On the Whole essay level, a later paragraph's sentence left in
+  the pile is cheered and named ("You didn't fall for it! That one is Body
+  1's topic sentence.").
+- **Level done:** happens **on the play screen**, with the finished
+  paragraph(s) in place on the paper, so a grown-up can ask the child to
+  read it back. The cheer, stars and star sentence take the pile's place;
+  **Read it to me** (iPad voice), Play again and Next level sit in a bar.
+  The last paragraph gets no separate quick cheer. (2026-12-18; there used
+  to be a separate level-done screen.)
 - GIFs: a **curated set stored in the app** (offline, nothing unexpected);
   grown-ups can add their own.
   *(2026-12-18: replaced by the **axolotl celebration sprites**, drawn in
   the app: dancing after a paragraph, mind blown after Levels 1–3,
-  calculating after Levels 4–5. Each child keeps one color morph. The logo
+  calculating after the whole-essay levels. Each child keeps one color morph. The logo
   is a variant of the pink leucistic calculating sprite. See
   `design/axolotl-sprites/`.)*
 

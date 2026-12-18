@@ -1,0 +1,66 @@
+{
+  "id": "longer-recess",
+  "templateId": "poster",
+  "title": "Recess Should Be Longer",
+  "personal": false,
+  "readingLevel": "starter",
+  "ageTarget": "10",
+  "paragraphs": [
+    [
+      {
+        "text": "Have you ever tried to sit still when your legs just want to run?"
+      },
+      {
+        "text": "At my school, recess is only twenty minutes long."
+      },
+      {
+        "text": "Recess should be longer because moving helps kids focus and recess is when friendships grow."
+      }
+    ],
+    [
+      {
+        "text": "First, kids focus better after they move.",
+        "tip": "First,"
+      },
+      {
+        "text": "After a game of tag, I can sit down and finish my math without staring out the window."
+      },
+      {
+        "text": "This shows that playing is not wasted time; it gets our brains ready to learn.",
+        "tip": "This shows"
+      },
+      {
+        "text": "More recess could mean better work in class."
+      }
+    ],
+    [
+      {
+        "text": "Another reason is that recess is when friendships happen.",
+        "tip": "Another reason"
+      },
+      {
+        "text": "Last fall, I met my best friend when she asked me to join her four square game."
+      },
+      {
+        "text": "This means recess teaches kids how to include others, which is hard to learn at a desk.",
+        "tip": "This means"
+      },
+      {
+        "text": "Friends make school a place kids want to be."
+      }
+    ],
+    [
+      {
+        "text": "In the end, a longer recess would help kids learn better and make more friends.",
+        "tip": "In the end,"
+      },
+      {
+        "text": "Schools want students who pay attention and get along, and recess helps with both."
+      },
+      {
+        "text": "So let’s give kids a few more minutes to run, because their legs and their brains will thank us.",
+        "tip": "So"
+      }
+    ]
+  ]
+}

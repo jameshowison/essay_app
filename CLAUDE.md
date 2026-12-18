@@ -15,8 +15,8 @@ disagree, this section wins.
   expected build stamp.
 - Before every reload: `bash scripts/gen_build_info.sh`, then `echo r > <pipe>`,
   then read the stamp back from the app (`Text` with key `build_stamp`). It
-  shows top-left on the profile picker, and in the top bar on the home, play
-  and level-done screens.
+  shows top-left on the profile picker, and in the top bar on the home and
+  play screens (level done is part of the play screen).
 - Stop only your own run: `bash scripts/dev_stop.sh --fifo <pipe>` (or
   `echo q > <pipe>`). Never `pkill` flutter, dart or sleep.
 
@@ -51,11 +51,12 @@ disagree, this section wins.
     then `marionette -i essay …`.
   - Drag and drop: `marionette -i essay swipe --start-x … --end-x …` from
     a card's centre to the glowing slot's centre works as a real drag.
-  - Keys: `card_p<paragraph>s<slot>` (a Level 5 distractor is `card_x…`),
+  - Keys: `card_p<paragraph>s<slot>` (a Level 6 distractor is `card_x…`),
     `slot_<n>` (only the glowing one accepts drops), `bin`, `progress`,
-    `paper_title`, `hint_text`, `quick_cheer`, `cheer_continue`,
-    `level_done_title`, `next_level`, `play_level_<n>`, `essay_<id>`,
-    `profile_<id>`, `add_profile`.
+    `paper_title`, `thesis_strip`, `hint_text`, `quick_cheer`,
+    `cheer_continue`, `spotlight_<p>`, `left_out_<card>`,
+    `finished_paper`, `level_done_title`, `play_again`, `next_level`,
+    `play_level_<n>`, `essay_<id>`, `profile_<id>`, `add_profile`, `back`.
   - Logs: read `flutter_run_<device>.log` (no LogCollector configured).
   - Debug extensions (`lib/debug/`, MCP only; the CLI can't call them):
     `resetUi`, `seedState` (fixtures `empty`, `two_kids`, `list`),
@@ -113,8 +114,8 @@ disagree, this section wins.
   loop while the owner is at the machine**: it steals their focus. Do long
   UI runs when they're away, or ask first.
 - 2026-12-18: buttons below the fold of a scroll view can't be tapped by
-  Marionette's key tap. Keep primary actions in a fixed bar (as on the
-  level-done screen).
+  Marionette's key tap. Keep primary actions in a fixed bar (as for level
+  done). The next drop box scrolls itself into view for the same reason.
 - 2026-12-18: a `MaterialPageRoute` builder runs again on later rebuilds
   (hot reload, for one). Never read `ref` inside it. Build the page first.
 

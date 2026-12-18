@@ -31,12 +31,26 @@ void main() {
     return g;
   }
 
-  test('levels 1–2 play the intro, level 3 every body paragraph', () {
+  test('levels 1–2 play the intro, 3 the body, 4 the conclusion, 5–6 '
+      'everything', () {
+    expect(LevelSpec.all, hasLength(6));
     expect(round(1).scope, [0]);
     expect(round(2).scope, [0]);
     expect(round(3).scope, [1, 2]);
-    expect(round(4).scope, [0, 1, 2, 3]);
-    expect(round(4).totalSlots, 14);
+    expect(round(4).scope, [3]);
+    expect(round(4).level.boldTips, isTrue);
+    expect(round(5).scope, [0, 1, 2, 3]);
+    expect(round(5).totalSlots, 14);
+    expect(round(6).scope, [0, 1, 2, 3]);
+  });
+
+  test('the thesis is the intro’s spotlight; each paragraph has one', () {
+    final t = round(1).template;
+    expect(t.thesisSpot, (paragraph: 0, slot: 2));
+    for (final p in t.paragraphs) {
+      expect(p.spotlightSlot, isNotNull, reason: p.name);
+      expect(p.spotlightWhy, isNotEmpty);
+    }
   });
 
   test('a correct drop fills the next slot; finishing the paragraph '
@@ -78,9 +92,9 @@ void main() {
     expect(r.hint, 'Custom!');
   });
 
-  test('level 4: right type from another paragraph is wrong, and says '
+  test('level 5: right type from another paragraph is wrong, and says '
       'where it belongs', () {
-    var g = round(4).start();
+    var g = round(5).start();
     g = fillCurrent(g); // intro
     g = g.jumpTo(1);
     final r = g.dropOnSlot('p2s0'); // Body 2's topic on Body 1's topic slot
@@ -88,15 +102,20 @@ void main() {
     expect(r.hint, contains('Body 2'));
   });
 
-  test('level 4 pile holds this paragraph plus one later sentence', () {
-    final g = round(4).start();
+  test('level 5 pile holds this paragraph plus one later sentence, which '
+      'counts as rightly left out once the paragraph is done', () {
+    var g = round(5).start();
     final pile = g.pile;
     expect(pile.where((c) => c.paragraph == 0).length, 3);
-    expect(pile.where((c) => c.paragraph > 0).length, 1);
+    final later = pile.where((c) => c.paragraph > 0).toList();
+    expect(later, hasLength(1));
+    g = fillCurrent(g);
+    expect(g.leftOut.map((c) => c.id), [later.single.id]);
+    expect(round(1).start().leftOut, isEmpty);
   });
 
-  test('level 5: distractors go in the bin, not on the page', () {
-    var g = round(5).start();
+  test('level 6: distractors go in the bin, not on the page', () {
+    var g = round(6).start();
     final distractors = g.pile.where((c) => c.isDistractor).toList();
     expect(distractors, hasLength(2));
     expect(distractors.first.fromEssay, uniforms.title);
@@ -190,5 +209,19 @@ void main() {
     expect(p.starsFor('libraries', 1), 2);
     final back = Progress.fromJson(p.toJson());
     expect(back.starsFor('libraries', 1), 2);
+  });
+
+  test('progress from before the Conclusion level moves levels 4–5 up', () {
+    final old = Progress.fromJson({
+      'stars': {
+        'libraries': {'1': 3, '3': 2, '4': 3, '5': 1},
+      },
+    });
+    expect(old.starsFor('libraries', 3), 2);
+    expect(old.starsFor('libraries', 4), isNull);
+    expect(old.starsFor('libraries', 5), 3);
+    expect(old.starsFor('libraries', 6), 1);
+    final again = Progress.fromJson(old.toJson());
+    expect(again.starsFor('libraries', 5), 3, reason: 'migrates only once');
   });
 }
