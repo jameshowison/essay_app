@@ -10,17 +10,19 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 DEVICE="${1:?usage: $0 <device name | macos>}"
 BUNDLE=name.howison.essayApp
-REL="Library/Application Support/$BUNDLE/store"
+# macOS adds a bundle-id folder under Application Support; iOS doesn't.
+MAC_STORE="$HOME/Library/Containers/$BUNDLE/Data/Library/Application Support/$BUNDLE/store"
+IOS_STORE="Library/Application Support/store"
 OUT="feedback_inbox/$DEVICE"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
 
 if [[ "$DEVICE" == macos ]]; then
-  cp "$HOME/Library/Containers/$BUNDLE/Data/$REL"/feedback.*.json "$TMP"/ 2>/dev/null || true
+  cp "$MAC_STORE"/feedback.*.json "$TMP"/ 2>/dev/null || true
 else
   xcrun devicectl device copy from --device "$DEVICE" \
     --domain-type appDataContainer --domain-identifier "$BUNDLE" \
-    --source "$REL" --destination "$TMP/store" >/dev/null \
+    --source "$IOS_STORE" --destination "$TMP/store" >/dev/null \
     || { echo "copy failed: is $DEVICE unlocked and plugged in?" >&2; exit 1; }
   find "$TMP/store" -name 'feedback.*.json' -exec mv {} "$TMP"/ \;
 fi

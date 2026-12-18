@@ -63,7 +63,10 @@ disagree, this section wins.
     `describeLayout`.
 - Ground truth for progress: one JSON file per key under
   `~/Library/Containers/name.howison.essayApp/Data/Library/Application Support/name.howison.essayApp/store/`
-  (`profiles.json`, `progress.<profileId>.json`).
+  (`profiles.json`, `progress.<profileId>.json`). On iOS it is
+  `Library/Application Support/store/` in the app's data container (no
+  bundle-id folder); `xcrun devicectl device info files --domain-type
+  appDataContainer --domain-identifier name.howison.essayApp` lists it.
 
 ### Tester feedback
 
