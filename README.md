@@ -6,13 +6,13 @@ grew out of the "Grow Your Essay" poster.
 
 **Status:** design and technology plan only. No app code yet.
 
-- [`DESIGN.md`](DESIGN.md): what the app does (locked design: levels,
+- [`docs/DESIGN.md`](docs/DESIGN.md): what the app does (locked design: levels,
   layouts for tablet and phone, feedback, templates, authoring with an AI
   agent). The source of truth.
-- [`TECH_GUIDE.md`](TECH_GUIDE.md): how it will be built (Flutter for iOS,
+- [`docs/TECH_GUIDE.md`](docs/TECH_GUIDE.md): how it will be built (Flutter for iOS,
   Android, macOS, Windows, Linux and web), with lessons carried over from an
   earlier app, plus the open questions.
-- [`design/storyboard/`](design/storyboard/): a snapshot of the design
+- [`docs/design/storyboard/`](docs/design/storyboard/): a snapshot of the design
   canvas frames.
 
 Building and testing with coding agents follows the

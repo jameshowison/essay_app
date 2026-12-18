@@ -355,7 +355,7 @@ made from day one.
   them to be built from source.
 - Never link to a paid store version from inside the app. F-Droid flags that
   as an anti-feature. Using the same package id on Play and F-Droid is fine.
-- **Decided: the app is entirely open source under GPL-3.0** (`LICENSE`).
+- **Decided: the app is entirely open source under GPL-3.0** (`../LICENSE`).
   Every bundled asset and every dependency must be licensed compatibly
   (OFL fonts are fine; check the GIFs).
 
