@@ -215,6 +215,15 @@ version is simpler. The lessons, in order of importance:
 
 ## 6. Building and testing with agents
 
+**The `flutter-agent-dev-loop` skill is installed in
+`.claude/skills/flutter-agent-dev-loop/`.** It holds the full how-to:
+scripts, templates and references. When the Flutter project is created,
+follow its `references/project-setup.md` before writing features. Where this
+section and the skill differ on general practice, the skill wins. This
+section keeps what is specific to this app: the macOS window at iPad size
+as the main loop, and the `importFile` / `exportTo` hooks for the authoring
+file.
+
 This is the largest body of lessons. The violin app's `CLAUDE.md`, its
 `.claude/skills/` folder (`marionette`, `flutter-ios-native-verification`,
 `ios-flutter-timing`) and `docs/building-with-agents.md` hold the full story.
@@ -408,6 +417,5 @@ Still open:
    iPad and iPhone.
 6. **How the web build reaches people.**
 7. **Starter prompts:** should the authoring export offer them?
-8. ~~Reusable skill~~ Decided: §6 is being turned into a standalone skill
-   repo (https://github.com/jameshowison/flutter-agent-dev-loop), to be copied
-   into projects. Once it's installed here, it replaces the detail in §6.
+8. ~~Reusable skill~~ Done: https://github.com/jameshowison/flutter-agent-dev-loop
+   is installed as a copy in `.claude/skills/` (see §6).
