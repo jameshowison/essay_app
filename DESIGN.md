@@ -7,7 +7,7 @@ color-coded slots until a paragraph, then an essay, is rebuilt. It grew out of t
 Visual reference (storyboard canvas): https://claude.ai/artifact/CFUjk9MVXPwH3XnpiuN38f
 — chosen designs at the top, set-aside options below. A snapshot of its files is
 in `design/storyboard/` (see its README for which frame is which).
-Poster handoff: `~/Downloads/grow-your-essay-handoff.zip`
+The original poster's colors and logic are fully incorporated here; it isn't needed to build.
 
 This document fixes the **design**. Technology is covered in TECH_GUIDE.md.
 
