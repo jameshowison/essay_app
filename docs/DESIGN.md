@@ -16,7 +16,7 @@ This document fixes the **design**. Technology is covered in TECH_GUIDE.md.
 |---|---|---|
 | Tablet play screen | **Layout C**: one paragraph at a time; essay map column on the left, order strip with arrows on top, sentences running together at real length, pile on the right | §3 · canvas "CHOSEN · iPad" |
 | Sentence names | Only in the order strip (`Topic → Detail → …`) and empty slots; never inside the running paragraph | §3 |
-| Levels | Five: Color match → Name the sentence → One paragraph → Whole essay → Mix-up | §4 |
+| Levels | Five: Color match → Name the sentence → Body paragraphs → Whole essay → Mix-up | §4 |
 | Feedback | Bounce-back + hint (no red X); quick cheer GIF per paragraph; bigger GIF + Read it to me per level | §5 |
 | Phone, landscape | **Phone C**: focus pane on **top**; squashed essay map (bars only); strip names only the next slot; sentences shortened **only when the paragraph won't fit**; pile of one-line chips, the one in focus outlined with a grip, the rest greyed; no hidden drawers | §3a · canvas "CHOSEN · Phones" |
 | Phone, portrait | Same regions stacked, same squashed essay map beside the paper, focus pane at the **bottom**; tap a card to read it, drag it up | §3a — designed; **open:** ship both orientations or one |
@@ -101,7 +101,7 @@ hidden drawers**: everything stays on screen, so it feels like the iPad.
 |---|------|-------|---------------|-------|
 | 1 | Color match | colored | colored, named, job line | coach line: match the colors |
 | 2 | Name the sentence | white; turns its slot's color when placed correctly | colored, named, job line | |
-| 3 | One paragraph | white; transition words **bold** (rest regular) | colored, named, job line | body paragraph(s) |
+| 3 | Body paragraphs | white; transition words **bold** (rest regular) | colored, named, job line | body paragraph(s) |
 | 4 | Whole essay | white | colored, **no names**; strip pills blank | pile also holds sentences for later paragraphs |
 | 5 | Mix-up | white | colored, no names | "Doesn't belong" bin; distractors borrowed from another essay using the **same template** |
 

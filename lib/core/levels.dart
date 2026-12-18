@@ -61,7 +61,7 @@ class LevelSpec {
     ),
     LevelSpec(
       number: 3,
-      name: 'One paragraph',
+      name: 'Body paragraphs',
       blurb: 'Put the body paragraphs in order. Watch for transition words.',
       coloredCards: false,
       namedSlots: true,

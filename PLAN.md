@@ -32,7 +32,7 @@ example essays.
 ## Decided 2026-12-18 (owner)
 
 - Bright storyboard colors, not the example file's pastels.
-- Level 3 plays every body paragraph, one at a time.
+- Level 3, "Body paragraphs", plays every body paragraph, one at a time.
 - The Level 4/5 pile mix (one later sentence, two distractors per
   paragraph) stays, and so does mixing personal essays into Level 5.
 - The star thresholds (0 wrong = 3, 1–2 = 2, more = 1) are fine for now.
@@ -41,8 +41,6 @@ example essays.
 
 ## Questions for the owner
 
-- Level 3 is still called "One paragraph" though it now plays both body
-  paragraphs. Rename it ("Body paragraphs")?
 - Web read-aloud is hidden when the browser runs on Linux, because the
   adaptive check reads the platform.
 
