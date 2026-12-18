@@ -1,0 +1,61 @@
+{
+  "id": "violin",
+  "templateId": "poster",
+  "title": "What the Violin Taught Me",
+  "personal": true,
+  "paragraphs": [
+    [
+      {
+        "text": "The first time I held a violin, it squeaked like an angry cat."
+      },
+      {
+        "text": "I started lessons in third grade and practiced every day after school."
+      },
+      {
+        "text": "The violin taught me patience and showed me that mistakes help me grow."
+      }
+    ],
+    [
+      {
+        "text": "The first thing the violin taught me was patience."
+      },
+      {
+        "text": "For two months, I played the same eight measures until my fingers ached."
+      },
+      {
+        "text": "That showed me big skills are built from small, slow steps.",
+        "tip": "That showed me"
+      },
+      {
+        "text": "Without patience, I would have quit before I ever played a real song."
+      }
+    ],
+    [
+      {
+        "text": "The violin also showed me that mistakes help me grow."
+      },
+      {
+        "text": "At my first recital, I played a wrong note in front of everyone, but I kept going."
+      },
+      {
+        "text": "Afterwards, I realized that this is part of learning because my teacher told me this happens to everyone.",
+        "tip": "Afterwards,"
+      },
+      {
+        "text": "Mistakes stopped scaring me and started teaching me."
+      }
+    ],
+    [
+      {
+        "text": "The violin made me more patient and less afraid of mistakes."
+      },
+      {
+        "text": "Now, when a math problem frustrates me, I remember those eight measures and keep going.",
+        "tip": "Now,"
+      },
+      {
+        "text": "My violin still squeaks sometimes, but now I know that's the sound of learning."
+      }
+    ]
+  ]
+}

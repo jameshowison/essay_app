@@ -1,0 +1,120 @@
+{
+  "id": "poster",
+  "name": "Grow Your Essay (poster)",
+  "types": [
+    {
+      "id": "hook",
+      "name": "Hook",
+      "job": "grab the reader",
+      "family": "intro",
+      "treePart": "roots"
+    },
+    {
+      "id": "background",
+      "name": "Background",
+      "job": "set the scene",
+      "family": "intro",
+      "treePart": "roots"
+    },
+    {
+      "id": "thesis",
+      "name": "Thesis",
+      "job": "your big answer + 2 reasons",
+      "family": "intro",
+      "treePart": "trunk"
+    },
+    {
+      "id": "topic",
+      "name": "Topic sentence",
+      "job": "the paragraph's main idea",
+      "family": "body",
+      "treePart": "branch"
+    },
+    {
+      "id": "detail",
+      "name": "Detail",
+      "job": "a fact, example, or story",
+      "family": "body",
+      "treePart": "twig"
+    },
+    {
+      "id": "commentary",
+      "name": "Commentary",
+      "job": "why it matters",
+      "family": "body",
+      "treePart": "leaves"
+    },
+    {
+      "id": "wrapup",
+      "name": "Wrap-up",
+      "job": "close the paragraph",
+      "family": "body",
+      "treePart": "bud"
+    },
+    {
+      "id": "restate",
+      "name": "Restated thesis",
+      "job": "say it a new way",
+      "family": "conclusion",
+      "treePart": "fruit"
+    },
+    {
+      "id": "reflection",
+      "name": "Reflection",
+      "job": "the big picture",
+      "family": "conclusion",
+      "treePart": "fruit"
+    },
+    {
+      "id": "closing",
+      "name": "Closing thought",
+      "job": "echo your hook",
+      "family": "conclusion",
+      "treePart": "fruit"
+    }
+  ],
+  "paragraphs": [
+    {
+      "id": "intro",
+      "name": "Intro",
+      "family": "intro",
+      "slots": [
+        "hook",
+        "background",
+        "thesis"
+      ]
+    },
+    {
+      "id": "body1",
+      "name": "Body 1",
+      "family": "body",
+      "slots": [
+        "topic",
+        "detail",
+        "commentary",
+        "wrapup"
+      ]
+    },
+    {
+      "id": "body2",
+      "name": "Body 2",
+      "family": "body",
+      "slots": [
+        "topic",
+        "detail",
+        "commentary",
+        "wrapup"
+      ]
+    },
+    {
+      "id": "conclusion",
+      "name": "Conclusion",
+      "family": "conclusion",
+      "slots": [
+        "restate",
+        "reflection",
+        "closing"
+      ]
+    }
+  ]
+}

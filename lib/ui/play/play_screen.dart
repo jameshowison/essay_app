@@ -1,0 +1,321 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../debug/build_stamp.dart';
+import '../../state/play_controller.dart';
+import '../../state/providers.dart';
+import '../adaptive/read_aloud.dart';
+import '../theme/app_theme.dart';
+import 'cheer.dart';
+import 'essay_map.dart';
+import 'level_done_screen.dart';
+import 'order_strip.dart';
+import 'paper.dart';
+import 'pile.dart';
+
+/// The play screen. Drag and focus state live in [playProvider], above the
+/// essay map, order strip, paper and pile, so a layout only arranges them.
+/// Today there is one layout, tablet layout C (DESIGN.md §3); Phone C
+/// (§3a) will be a second arrangement of the same widgets, chosen here by
+/// size.
+class PlayScreen extends ConsumerWidget {
+  const PlayScreen({super.key, required this.roundKey});
+
+  final RoundKey roundKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = playProvider(roundKey);
+    final play = ref.watch(provider);
+    final ctl = ref.read(provider.notifier);
+
+    ref.listen(provider.select((s) => s.finished), (_, done) {
+      if (!done) return;
+      // Capture now: the route builder runs again on later rebuilds, after
+      // this screen (and its ref) is gone.
+      final screen = LevelDoneScreen(
+        roundKey: roundKey,
+        game: ref.read(provider).game,
+        stars: ctl.stars,
+      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute<void>(builder: (_) => screen));
+    });
+
+    final game = play.game;
+    return Scaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                _TopBar(play: play, onHint: ctl.showHint),
+                Expanded(
+                  child: _TabletLayout(play: play, ctl: ctl),
+                ),
+              ],
+            ),
+            if (play.hint != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 24,
+                child: Center(
+                  child: HintBubble(text: play.hint!, onClose: ctl.dismissHint),
+                ),
+              ),
+            if (play.cheerFor != null)
+              Positioned.fill(
+                child: QuickCheer(
+                  game: game,
+                  paragraph: play.cheerFor!,
+                  onContinue: ctl.continueAfterCheer,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Layout C: essay map on the left, paper in the middle (order strip on
+/// top), pile on the right.
+class _TabletLayout extends StatelessWidget {
+  const _TabletLayout({required this.play, required this.ctl});
+
+  final PlayState play;
+  final PlayController ctl;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = play.game;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 150,
+            child: SingleChildScrollView(
+              child: EssayMap(game: game, onJump: ctl.jumpTo),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Neutral.sheet,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const [
+                  BoxShadow(color: Neutral.line, offset: Offset(0, 1)),
+                  BoxShadow(
+                    color: Neutral.shadow,
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(32, 24, 32, 120),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      game.currentSpec.name,
+                      key: const ValueKey('paper_title'),
+                      style: heading(26),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.lightbulb_outline,
+                          size: 20,
+                          color: Neutral.body,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            game.round.level.coachLine(game.round.essay),
+                            style: const TextStyle(
+                              fontSize: 17,
+                              color: Neutral.body,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    OrderStrip(game: game),
+                    const SizedBox(height: 22),
+                    PaperText(game: game),
+                    const SizedBox(height: 22),
+                    EmptySlots(game: game, onDrop: ctl.dropOnSlot),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 300,
+            child: Pile(
+              play: play,
+              cardWidth: 288,
+              onDragStart: ctl.startDrag,
+              onDragEnd: ctl.endDrag,
+              onDropInBin: ctl.dropOnBin,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.play, required this.onHint});
+
+  final PlayState play;
+  final VoidCallback onHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = play.game;
+    final level = game.round.level;
+    final total = game.round.totalSlots;
+    return Container(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: const BoxDecoration(
+        color: Neutral.sheet,
+        border: Border(bottom: BorderSide(color: Neutral.line, width: 2)),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            key: const ValueKey('back'),
+            tooltip: 'Back',
+            iconSize: 28,
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
+          const SizedBox(width: 4),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Level ${level.number}',
+                style: const TextStyle(fontSize: 13, color: Neutral.muted),
+              ),
+              Text(level.name, style: heading(20)),
+            ],
+          ),
+          const SizedBox(width: 16),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Neutral.chip,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                game.round.essay.title,
+                style: const TextStyle(fontSize: 15),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Flexible(child: BuildStamp()),
+          const Spacer(),
+          Text(
+            '${game.placedCount} of $total',
+            key: const ValueKey('progress'),
+            style: heading(16, weight: 500, color: Neutral.muted),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 120,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(5),
+              child: LinearProgressIndicator(
+                value: total == 0 ? 0 : game.placedCount / total,
+                minHeight: 10,
+                color: Neutral.ink,
+                backgroundColor: Neutral.line,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          OutlinedButton.icon(
+            key: const ValueKey('hint'),
+            onPressed: onHint,
+            icon: const Icon(Icons.lightbulb_outline),
+            label: const Text('Hint'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+}
+
+/// The gentle hint after a wrong drop: no red X, just the sentence's job
+/// (DESIGN.md §5). It can be read aloud.
+class HintBubble extends ConsumerWidget {
+  const HintBubble({super.key, required this.text, required this.onClose});
+
+  final String text;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Material(
+      key: const ValueKey('hint_bubble'),
+      color: Neutral.white,
+      elevation: 6,
+      shadowColor: Neutral.shadow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Neutral.ink, width: 2),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lightbulb, color: Neutral.ink),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text(
+                  text,
+                  key: const ValueKey('hint_text'),
+                  style: const TextStyle(fontSize: 18, height: 1.3),
+                ),
+              ),
+              if (canReadAloud(context))
+                IconButton(
+                  tooltip: 'Read the hint to me',
+                  onPressed: () => ref.read(speechProvider).speak(text),
+                  icon: const Icon(Icons.volume_up_rounded),
+                ),
+              IconButton(
+                key: const ValueKey('hint_close'),
+                tooltip: 'Close',
+                onPressed: onClose,
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

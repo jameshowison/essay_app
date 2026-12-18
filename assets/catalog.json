@@ -1,0 +1,53 @@
+{
+  "_about": "Every file under assets/ with its source and licence (TECH_GUIDE.md \u00a73.5). test/asset_catalog_test.dart keeps this complete.",
+  "files": {
+    "assets/fonts/AtkinsonHyperlegible-Bold.ttf": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible",
+      "licence": "OFL-1.1"
+    },
+    "assets/fonts/AtkinsonHyperlegible-BoldItalic.ttf": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible",
+      "licence": "OFL-1.1"
+    },
+    "assets/fonts/AtkinsonHyperlegible-Italic.ttf": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible",
+      "licence": "OFL-1.1"
+    },
+    "assets/fonts/AtkinsonHyperlegible-OFL.txt": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible",
+      "licence": "OFL-1.1"
+    },
+    "assets/fonts/AtkinsonHyperlegible-Regular.ttf": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible",
+      "licence": "OFL-1.1"
+    },
+    "assets/fonts/Fredoka-OFL.txt": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/fredoka",
+      "licence": "OFL-1.1"
+    },
+    "assets/fonts/Fredoka.ttf": {
+      "source": "https://github.com/google/fonts/tree/main/ofl/fredoka",
+      "licence": "OFL-1.1"
+    },
+    "assets/content/templates/poster.json": {
+      "source": "Owner's example-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/libraries.json": {
+      "source": "Owner's example-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/uniforms.json": {
+      "source": "Owner's example-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/essays/violin.json": {
+      "source": "Owner's example-essays.json (2026-12-18)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/content/README.md": {
+      "source": "Written for this project",
+      "licence": "GPL-3.0-only (project)"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+# Bundled content
+
+The templates and example essays the app ships with. Each file is plain JSON.
+The app loads every file in these two folders, so no list needs updating.
+
+- `templates/<id>.json`: one template, giving its sentence types and its
+  paragraphs' slots (DESIGN.md §7).
+- `essays/<id>.json`: one essay on a template.
+
+The examples were converted on 2026-12-18 from the owner's
+`example-essays.json`.
+
+## Adding an example essay
+
+Copy one of the files in `essays/` and give it a new `id`. The file name
+should match the id. Then fill in one sentence per slot:
+
+```json
+{
+  "id": "recess",
+  "templateId": "poster",
+  "title": "Why Recess Should Be Longer",
+  "personal": false,
+  "paragraphs": [
+    [ { "text": "…hook…" }, { "text": "…background…" }, { "text": "…thesis…" } ],
+    [ { "text": "First, …", "tip": "First," }, … ],
+    …
+  ]
+}
+```
+
+- `paragraphs[p][s]` fills slot `s` of the template's paragraph `p`. For
+  `poster` that means Intro (Hook, Background, Thesis), Body 1 and Body 2
+  (Topic, Detail, Commentary, Wrap-up), then Conclusion (Restated thesis,
+  Reflection, Closing thought).
+- `tip` is optional. It holds the transition words, which must be exactly
+  how `text` starts. The tip is drawn in the type's darker shade, and is
+  bold on Level 3.
+- `hint` is optional. It replaces the default hint shown after a wrong drop.
+- `personal: true` marks an "about me" essay.
+- Level 5 borrows sentences from another essay on the same template, so a
+  template needs at least two essays.
+
+`flutter test test/content_test.dart` checks every file: each slot is
+filled, each tip is a prefix of its sentence, and every type exists.
+
+Colors aren't stored here. They are assigned by family, in the order the
+template lists its types (`lib/core/palette.dart`).

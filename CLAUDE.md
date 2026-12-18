@@ -1,0 +1,96 @@
+# CLAUDE.md
+
+Environment facts and agent traps only. The design is `docs/DESIGN.md`, the
+technology plan `docs/TECH_GUIDE.md`, open work `PLAN.md`.
+
+## Running the app (flutter-agent-dev-loop)
+
+Load the `flutter-agent-dev-loop` skill before running, reloading or verifying
+the app. This section holds this project's facts. Where it and the skill
+disagree, this section wins.
+
+- **Never** launch with a bare `flutter run`, or with a device-orchestrator
+  plugin or tool: they don't know the fifo pattern. Use
+  `bash scripts/dev_run.sh <device>`, which prints the pipe, the log and the
+  expected build stamp.
+- Before every reload: `bash scripts/gen_build_info.sh`, then `echo r > <pipe>`,
+  then read the stamp back from the app (`Text` with key `build_stamp`). It
+  shows top-left on the profile picker, and in the top bar on the home, play
+  and level-done screens.
+- Stop only your own run: `bash scripts/dev_stop.sh --fifo <pipe>` (or
+  `echo q > <pipe>`). Never `pkill` flutter, dart or sleep.
+
+### Targets (by name, never by UDID/serial)
+
+| Name | What | Use it for |
+|---|---|---|
+| `macos` | desktop window, opens at 1194×834 (iPad 11″ landscape, set in `macos/Runner/MainFlutterWindow.swift`) | fastest inner loop, tablet layout |
+| `macos` + `DEV_VIEWPORT=667x375` | desktop at iPhone SE landscape | phone layout (not built yet) |
+| `dev-ipad` | iOS Simulator, iPad | tablet layout, touch |
+| `dev-iphone-se` | iOS Simulator, iPhone SE | smallest phone |
+| `chrome` / `web-server` | web | web checks; build with `flutter build web --base-href /<subpath>/` |
+
+- App id: Android `name.howison.essay_app`; iOS/macOS bundle id
+  `name.howison.essayApp` (iOS ids can't contain `_`). A placeholder until
+  the store id is decided (TECH_GUIDE.md §9.3).
+- Flavors: none. Entry point: `lib/main.dart`.
+- Deployment targets: macOS 12.0, iOS 15.0 (Xcode 27's minimums). Both
+  Podfiles force them on every pod in `post_install`.
+
+### Seeing the app
+
+- Marionette: `marionette_flutter` 1.0.0 (pinned exactly) in pubspec.
+  `marionette_mcp` 1.0.0 is registered as MCP server `marionette` (absolute
+  path `~/.pub-cache/bin/marionette_mcp`; `~/.pub-cache/bin` isn't on PATH).
+  The `marionette` CLI (`marionette_cli` 1.0.0) is at
+  `~/.pub-cache/bin/marionette`. Read the upstream skill from the pinned
+  package first (skill: references/marionette.md).
+  - Connect: `grep "VM Service" flutter_run_<device>.log | tail -1`. The URI
+    changes on every cold launch. CLI: `marionette register essay <ws uri>`,
+    then `marionette -i essay …`.
+  - Drag and drop: `marionette -i essay swipe --start-x … --end-x …` from
+    a card's centre to the glowing slot's centre works as a real drag.
+  - Keys: `card_p<paragraph>s<slot>` (a Level 5 distractor is `card_x…`),
+    `slot_<n>` (only the glowing one accepts drops), `bin`, `progress`,
+    `paper_title`, `hint_text`, `quick_cheer`, `cheer_continue`,
+    `level_done_title`, `next_level`, `play_level_<n>`, `essay_<id>`,
+    `profile_<id>`, `add_profile`.
+  - Logs: read `flutter_run_<device>.log` (no LogCollector configured).
+  - Debug extensions (`lib/debug/`, MCP only; the CLI can't call them):
+    `resetUi`, `seedState` (fixtures `empty`, `two_kids`, `list`),
+    `describeLayout`.
+- Ground truth for progress: one JSON file per key under
+  `~/Library/Containers/name.howison.essayApp/Data/Library/Application Support/name.howison.essayApp/store/`
+  (`profiles.json`, `progress.<profileId>.json`).
+
+### Tests
+
+- `bash scripts/test_all.sh` runs everything. It must pass before every commit.
+- Guard tests: `test/no_network_test.dart`; `test/guards_test.dart` (color
+  literals only in `lib/ui/theme/` and `lib/core/palette.dart`, `lib/core`
+  is pure Dart, no platform checks outside `lib/ui/adaptive/`, and every
+  asset is in `assets/catalog.json`); `test/content_test.dart` (bundled
+  essays validate); `test/golden_digest_test.dart` (refresh with
+  `UPDATE_SNAPSHOT=1` only for a deliberate change).
+- Widget tests: don't `pumpAndSettle` once a cheer is on screen, because its
+  animation loops. Use `settle()` in `test/play_screen_test.dart`.
+
+### Traps found here
+
+- 2026-12-18: on macOS, a dev window behind other windows stops drawing
+  frames. Marionette then lists 0 elements, and taps seem to do nothing.
+  Run `osascript -e 'tell application "essay_app" to activate'`, then
+  look again.
+- 2026-12-18: buttons below the fold of a scroll view can't be tapped by
+  Marionette's key tap. Keep primary actions in a fixed bar (as on the
+  level-done screen).
+- 2026-12-18: a `MaterialPageRoute` builder runs again on later rebuilds
+  (hot reload, for one). Never read `ref` inside it. Build the page first.
+
+### Repo posture
+
+- `dart format`-clean; `test_all.sh` checks it. Platform code goes behind
+  façades (`*_io.dart` / `*_web.dart`, see `lib/services/store.dart`). UI
+  differences between platforms go in `lib/ui/adaptive/`.
+- Bundled content: `assets/content/` (see its README). New asset files also
+  need an `assets/catalog.json` entry.

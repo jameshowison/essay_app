@@ -1,0 +1,300 @@
+/// One round of play: an essay at a level. Builds the cards, holds what has
+/// been placed, and judges each drop (DESIGN.md §4–5).
+///
+/// Immutable: every move returns a new [GameState], so the UI layer can hold
+/// it in one provider above all the play widgets.
+library;
+
+import 'dart:math';
+
+import 'levels.dart';
+import 'model.dart';
+
+/// A sentence card in play.
+class PlayCard {
+  const PlayCard({
+    required this.id,
+    required this.paragraph,
+    required this.slot,
+    required this.typeId,
+    required this.sentence,
+    this.fromEssay,
+  });
+
+  final String id;
+
+  /// Template paragraph index this card belongs to (for a distractor: the
+  /// paragraph whose pile it shows up in).
+  final int paragraph;
+
+  /// Slot index within that paragraph in the source essay.
+  final int slot;
+  final String typeId;
+  final Sentence sentence;
+
+  /// Set for a Level 5 distractor: the title of the essay it came from.
+  final String? fromEssay;
+
+  bool get isDistractor => fromEssay != null;
+}
+
+/// Stable 32-bit FNV-1a, so a round's shuffle is the same on every platform.
+int stableHash(String s) {
+  var h = 0x811c9dc5;
+  for (final c in s.codeUnits) {
+    h ^= c;
+    h = (h * 0x01000193) & 0xFFFFFFFF;
+  }
+  return h;
+}
+
+/// The fixed set-up of a round: which paragraphs, which cards, in what
+/// pile order.
+class Round {
+  Round._(this.template, this.essay, this.level, this.scope, this.cards);
+
+  /// Builds a round. [distractorSource] is another essay on the same
+  /// template, needed for Level 5 only.
+  factory Round.build({
+    required EssayTemplate template,
+    required Essay essay,
+    required LevelSpec level,
+    Essay? distractorSource,
+  }) {
+    final scope = level.scope(template);
+    final cards = <PlayCard>[];
+    for (final p in scope) {
+      final spec = template.paragraphs[p];
+      for (var s = 0; s < spec.slots.length; s++) {
+        cards.add(
+          PlayCard(
+            id: 'p${p}s$s',
+            paragraph: p,
+            slot: s,
+            typeId: spec.slots[s],
+            sentence: essay.paragraphs[p][s],
+          ),
+        );
+      }
+    }
+    final rng = Random(stableHash('${essay.id}/${level.number}'));
+    if (level.distractors > 0 && distractorSource != null) {
+      for (final p in scope) {
+        final spec = template.paragraphs[p];
+        final picks = [for (var s = 0; s < spec.slots.length; s++) s]
+          ..shuffle(rng);
+        for (final s in picks.take(level.distractors)) {
+          cards.add(
+            PlayCard(
+              id: 'x${p}s$s',
+              paragraph: p,
+              slot: s,
+              typeId: spec.slots[s],
+              sentence: distractorSource.paragraphs[p][s],
+              fromEssay: distractorSource.title,
+            ),
+          );
+        }
+      }
+    }
+    final answerOrder = [for (final c in cards) c.id];
+    cards.shuffle(rng);
+    // A pile that happens to be in answer order teaches nothing: rotate it.
+    if (cards.length > 1 &&
+        [for (final c in cards) c.id].join() == answerOrder.join()) {
+      cards.add(cards.removeAt(0));
+    }
+    return Round._(template, essay, level, scope, List.unmodifiable(cards));
+  }
+
+  final EssayTemplate template;
+  final Essay essay;
+  final LevelSpec level;
+  final List<int> scope;
+
+  /// Every card of the round, already in pile order.
+  final List<PlayCard> cards;
+
+  PlayCard card(String id) => cards.firstWhere((c) => c.id == id);
+
+  int get totalSlots =>
+      scope.fold(0, (n, p) => n + template.paragraphs[p].slots.length);
+
+  GameState start() => GameState._(
+    round: this,
+    current: scope.first,
+    placed: {for (final p in scope) p: const []},
+    binned: const {},
+    wrongDrops: 0,
+  );
+}
+
+/// What happened when a card was dropped.
+class DropResult {
+  const DropResult._(this.state, {required this.ok, this.hint});
+
+  final GameState state;
+  final bool ok;
+
+  /// For a wrong drop: the hint bubble's text.
+  final String? hint;
+
+  bool get paragraphDone => ok && state.isParagraphDone(state.current);
+  bool get levelDone => ok && state.isLevelDone;
+}
+
+class GameState {
+  const GameState._({
+    required this.round,
+    required this.current,
+    required this.placed,
+    required this.binned,
+    required this.wrongDrops,
+  });
+
+  final Round round;
+
+  /// The paragraph on the paper.
+  final int current;
+
+  /// Paragraph index -> card ids placed, in slot order. Slots fill in
+  /// order, so the length is the index of the next empty slot.
+  final Map<int, List<String>> placed;
+
+  /// Distractors dropped in the "Doesn't belong" bin.
+  final Set<String> binned;
+  final int wrongDrops;
+
+  EssayTemplate get template => round.template;
+  ParagraphSpec get currentSpec => template.paragraphs[current];
+
+  int get placedCount => placed.values.fold(0, (n, l) => n + l.length);
+
+  /// Index of the next empty slot in [p], or null when it is full.
+  int? nextSlot(int p) {
+    final n = placed[p]!.length;
+    return n < template.paragraphs[p].slots.length ? n : null;
+  }
+
+  bool _isPlaced(String id) => placed.values.any((l) => l.contains(id));
+
+  /// Cards not yet placed or binned, in pile order.
+  Iterable<PlayCard> get remaining =>
+      round.cards.where((c) => !_isPlaced(c.id) && !binned.contains(c.id));
+
+  bool isParagraphDone(int p) =>
+      nextSlot(p) == null &&
+      !remaining.any((c) => c.isDistractor && c.paragraph == p);
+
+  bool get isLevelDone => round.scope.every(isParagraphDone);
+
+  /// What the pile shows now: the current paragraph's sentences and
+  /// distractors, plus a few from later paragraphs (Level 4+).
+  List<PlayCard> get pile {
+    final mine = [
+      for (final c in remaining)
+        if (c.paragraph == current) c,
+    ];
+    final later = [
+      for (final c in remaining)
+        if (!c.isDistractor && c.paragraph > current) c,
+    ].take(round.level.laterInPile);
+    final shown = {...mine, ...later};
+    return [
+      for (final c in round.cards)
+        if (shown.contains(c)) c,
+    ];
+  }
+
+  /// The paragraph to move to after [current] is done, if any is left.
+  int? get nextUnfinished {
+    for (final p in round.scope) {
+      if (p > current && !isParagraphDone(p)) return p;
+    }
+    for (final p in round.scope) {
+      if (!isParagraphDone(p)) return p;
+    }
+    return null;
+  }
+
+  GameState jumpTo(int p) => round.scope.contains(p) ? _copy(current: p) : this;
+
+  /// Hint for the glowing slot (the Hint button).
+  String? get nextSlotHint {
+    final s = nextSlot(current);
+    if (s == null) return null;
+    final t = template.type(currentSpec.slots[s]);
+    return 'Next is the ${t.name}: ${t.job}.';
+  }
+
+  /// Drop [cardId] on the current paragraph's glowing slot.
+  DropResult dropOnSlot(String cardId) {
+    final card = round.card(cardId);
+    final s = nextSlot(current);
+    if (s == null) return DropResult._(this, ok: false);
+    final spec = currentSpec;
+    final slotType = spec.slots[s];
+    String? wrong;
+    if (card.isDistractor) {
+      wrong = round.level.distractors > 0
+          ? 'This sentence is from “${card.fromEssay}”. '
+                'Drag it to Doesn’t belong.'
+          : 'This sentence doesn’t belong here.';
+    } else if (card.typeId != slotType) {
+      wrong = _typeHint(card);
+    } else if (card.paragraph != current) {
+      wrong =
+          'Right kind of sentence, but it belongs in '
+          '${template.paragraphs[card.paragraph].name}.';
+    } else if (spec.orderMatters && card.slot != s) {
+      wrong = spec.orderReason ?? 'This one goes in a later box.';
+    }
+    if (wrong != null) {
+      return DropResult._(
+        _copy(wrongDrops: wrongDrops + 1),
+        ok: false,
+        hint: wrong,
+      );
+    }
+    final next = <int, List<String>>{
+      ...placed,
+      current: List<String>.unmodifiable([...placed[current]!, cardId]),
+    };
+    return DropResult._(_copy(placed: next), ok: true);
+  }
+
+  /// Drop [cardId] in the Level 5 "Doesn't belong" bin.
+  DropResult dropOnBin(String cardId) {
+    final card = round.card(cardId);
+    if (!card.isDistractor) {
+      return DropResult._(
+        _copy(wrongDrops: wrongDrops + 1),
+        ok: false,
+        hint:
+            'This one belongs in “${round.essay.title}”. '
+            '${_typeHint(card, lead: 'It’s')}',
+      );
+    }
+    return DropResult._(_copy(binned: {...binned, cardId}), ok: true);
+  }
+
+  String _typeHint(PlayCard card, {String lead = 'Almost! This one is'}) {
+    final custom = card.sentence.hint;
+    if (custom != null && custom.isNotEmpty) return custom;
+    final t = template.type(card.typeId);
+    return '$lead a ${t.name}: ${t.job}.';
+  }
+
+  GameState _copy({
+    int? current,
+    Map<int, List<String>>? placed,
+    Set<String>? binned,
+    int? wrongDrops,
+  }) => GameState._(
+    round: round,
+    current: current ?? this.current,
+    placed: placed ?? this.placed,
+    binned: binned ?? this.binned,
+    wrongDrops: wrongDrops ?? this.wrongDrops,
+  );
+}
