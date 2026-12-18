@@ -63,6 +63,16 @@ disagree, this section wins.
   `~/Library/Containers/name.howison.essayApp/Data/Library/Application Support/name.howison.essayApp/store/`
   (`profiles.json`, `progress.<profileId>.json`).
 
+### Art
+
+- Axolotl sprites are drawn by `lib/ui/celebrate/axolotl_sprite.dart` from
+  `docs/design/axolotl-sprites/SPEC.md`. Preview every morph × pose with
+  `FLUTTER_TARGET=dev/sprite_sheet.dart bash scripts/dev_run.sh macos`.
+- Logo and launcher icons: `flutter test tool/render_logo_test.dart`, then
+  `dart run flutter_launcher_icons`. Then `git checkout
+  ios/Runner.xcodeproj/project.pbxproj`, because the tool (0.14.4) writes
+  `AppIcon` into a yes/no build setting there.
+
 ### Tests
 
 - `bash scripts/test_all.sh` runs everything. It must pass before every commit.
@@ -80,7 +90,10 @@ disagree, this section wins.
 - 2026-12-18: on macOS, a dev window behind other windows stops drawing
   frames. Marionette then lists 0 elements, and taps seem to do nothing.
   Run `osascript -e 'tell application "essay_app" to activate'`, then
-  look again.
+  look again. Drags that land then use out-of-date bounds and count as
+  wrong drops, so ignore the stars from such a run. **Don't activate in a
+  loop while the owner is at the machine**: it steals their focus. Do long
+  UI runs when they're away, or ask first.
 - 2026-12-18: buttons below the fold of a scroll view can't be tapped by
   Marionette's key tap. Keep primary actions in a fixed bar (as on the
   level-done screen).

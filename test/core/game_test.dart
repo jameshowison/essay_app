@@ -31,10 +31,10 @@ void main() {
     return g;
   }
 
-  test('levels 1–2 play the intro, level 3 the first body paragraph', () {
+  test('levels 1–2 play the intro, level 3 every body paragraph', () {
     expect(round(1).scope, [0]);
     expect(round(2).scope, [0]);
-    expect(round(3).scope, [1]);
+    expect(round(3).scope, [1, 2]);
     expect(round(4).scope, [0, 1, 2, 3]);
     expect(round(4).totalSlots, 14);
   });

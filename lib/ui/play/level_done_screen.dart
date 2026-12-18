@@ -9,7 +9,7 @@ import '../../state/providers.dart';
 import '../adaptive/read_aloud.dart';
 import '../theme/app_theme.dart';
 import '../widgets/stars.dart';
-import 'cheer.dart';
+import '../celebrate/axolotl_sprite.dart';
 import 'play_screen.dart';
 import 'running_paragraph.dart';
 
@@ -77,12 +77,25 @@ class LevelDoneScreen extends ConsumerWidget {
                     constraints: const BoxConstraints(maxWidth: 820),
                     child: Column(
                       children: [
-                        CheerBurst(colors: allFills, size: 200),
+                        AxolotlSprite(
+                          morph: morphFor(roundKey.profileId),
+                          pose: level.number <= 3
+                              ? AxolotlPose.mindBlown
+                              : AxolotlPose.calculating,
+                          accents: allFills,
+                          labels: [
+                            for (final p in game.round.scope)
+                              t.paragraphs[p].name.toLowerCase(),
+                          ],
+                          width: 300,
+                        ),
                         Text(
                           level.number <= 2
                               ? 'You built the ${t.paragraphs[game.round.scope.first].name.toLowerCase()}!'
                               : level.number == 3
-                              ? 'You built a body paragraph!'
+                              ? (game.round.scope.length > 1
+                                    ? 'You built the body paragraphs!'
+                                    : 'You built a body paragraph!')
                               : 'You built the whole essay!',
                           key: const ValueKey('level_done_title'),
                           style: heading(34),

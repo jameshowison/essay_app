@@ -29,23 +29,20 @@ example essays.
   builder**, and **AI-file export and import**. `lib/core/validate.dart`
   already holds the validator the import will use.
 
+## Decided 2026-12-18 (owner)
+
+- Bright storyboard colors, not the example file's pastels.
+- Level 3 plays every body paragraph, one at a time.
+- The Level 4/5 pile mix (one later sentence, two distractors per
+  paragraph) stays, and so does mixing personal essays into Level 5.
+- The star thresholds (0 wrong = 3, 1–2 = 2, more = 1) are fine for now.
+- Axolotl sprites instead of GIFs. The logo is the leucistic calculating
+  axolotl (docs/design/axolotl-sprites/README.md, "In the app").
+
 ## Questions for the owner
 
-- **Cheer GIFs:** the curated set isn't chosen. A confetti-and-sprout
-  animation in the paragraph's colors stands in (`lib/ui/play/cheer.dart`).
-- **Pale colors:** `example-essays.json` gives each type a `pastel` color.
-  These differ from the storyboard's pale slot colors (e.g. Hook FFEE6E vs
-  FFF2C0). The app uses the storyboard's. Colors aren't stored in content,
-  since they are assigned by family.
-- **Level 3 scope:** "body paragraph(s)". The app plays the first body
-  paragraph only.
-- **Level 4/5 pile:** the current paragraph's sentences plus one from a later
-  paragraph (Level 5 adds two distractors per paragraph). Is that the
-  intended mix?
-- **Level 5 distractors** come from the first other essay on the template,
-  personal essays included (violin mixed with libraries).
-- **Star thresholds:** 0 wrong drops = 3 stars, 1–2 = 2, more = 1
-  (`starsFor` in `lib/core/levels.dart`).
+- Level 3 is still called "One paragraph" though it now plays both body
+  paragraphs. Rename it ("Body paragraphs")?
 - Web read-aloud is hidden when the browser runs on Linux, because the
   adaptive check reads the platform.
 

@@ -105,8 +105,8 @@ hidden drawers**: everything stays on screen, so it feels like the iPad.
 | 4 | Whole essay | white | colored, **no names**; strip pills blank | pile also holds sentences for later paragraphs |
 | 5 | Mix-up | white | colored, no names | "Doesn't belong" bin; distractors borrowed from another essay using the **same template** |
 
-Levels 1–2 use the first paragraph of the template; Level 3 uses body
-paragraph(s); Levels 4–5 the whole essay. Level 5 needs ≥ 2 essays on that template.
+Levels 1–2 use the first paragraph of the template; Level 3 uses every body
+paragraph, one at a time (decided 2026-12-18); Levels 4–5 the whole essay. Level 5 needs ≥ 2 essays on that template.
 
 ## 5. Feedback
 - **Wrong drop:** card slides back to the pile; a hint bubble explains the
@@ -120,6 +120,11 @@ paragraph(s); Levels 4–5 the whole essay. Level 5 needs ≥ 2 essays on that t
   **Read it to me** (iPad voice), Next level.
 - GIFs: a **curated set stored in the app** (offline, nothing unexpected);
   grown-ups can add their own.
+  *(2026-12-18: replaced by the **axolotl celebration sprites**, drawn in
+  the app: dancing after a paragraph, mind blown after Levels 1–3,
+  calculating after Levels 4–5. Each child keeps one color morph. The logo
+  is a variant of the pink leucistic calculating sprite. See
+  `design/axolotl-sprites/`.)*
 
 ## 6. Progress (per child profile)
 - Simple profile picker (name + avatar); each child has their own progress.

@@ -48,6 +48,14 @@
     "assets/content/README.md": {
       "source": "Written for this project",
       "licence": "GPL-3.0-only (project)"
+    },
+    "assets/branding/icon.png": {
+      "source": "Rendered from AxolotlLogoPainter by tool/render_logo_test.dart; artwork after docs/design/axolotl-sprites (owner-supplied, original, free to use and adapt)",
+      "licence": "GPL-3.0-only (project)"
+    },
+    "assets/branding/icon_foreground.png": {
+      "source": "Rendered from AxolotlLogoPainter by tool/render_logo_test.dart; artwork after docs/design/axolotl-sprites (owner-supplied, original, free to use and adapt)",
+      "licence": "GPL-3.0-only (project)"
     }
   }
 }

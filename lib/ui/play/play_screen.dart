@@ -5,6 +5,7 @@ import '../../debug/build_stamp.dart';
 import '../../state/play_controller.dart';
 import '../../state/providers.dart';
 import '../adaptive/read_aloud.dart';
+import '../celebrate/axolotl_sprite.dart';
 import '../theme/app_theme.dart';
 import 'cheer.dart';
 import 'essay_map.dart';
@@ -70,6 +71,7 @@ class PlayScreen extends ConsumerWidget {
                 child: QuickCheer(
                   game: game,
                   paragraph: play.cheerFor!,
+                  morph: morphFor(roundKey.profileId),
                   onContinue: ctl.continueAfterCheer,
                 ),
               ),

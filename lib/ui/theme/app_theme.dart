@@ -109,6 +109,14 @@ class TypeColors {
 
   static final _cache = Expando<TypeColors>();
 
+  /// One fill per family (intro, body, conclusion), for marks that stand
+  /// for "the parts of an essay", such as the logo.
+  static List<Color> ofFamilies() => [
+    Color(familyShades[Family.intro]![1].fill),
+    Color(familyShades[Family.body]![0].fill),
+    Color(familyShades[Family.conclusion]![1].fill),
+  ];
+
   factory TypeColors.of(EssayTemplate t) => _cache[t] ??= TypeColors._({
     for (final e in assignShades(t).entries) e.key: TypeShade(e.value),
   });

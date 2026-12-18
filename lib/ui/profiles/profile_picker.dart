@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/progress.dart';
 import '../../debug/build_stamp.dart';
 import '../../state/providers.dart';
+import '../celebrate/axolotl_sprite.dart';
 import '../home/home_screen.dart';
 import '../theme/app_theme.dart';
 
@@ -25,7 +26,8 @@ class ProfilePicker extends ConsumerWidget {
                 padding: const EdgeInsets.all(32),
                 child: Column(
                   children: [
-                    const Text('🌱', style: TextStyle(fontSize: 64)),
+                    const AxolotlLogo(size: 140),
+                    const SizedBox(height: 12),
                     Text('Grow Your Essay', style: heading(44)),
                     const SizedBox(height: 8),
                     const Text(

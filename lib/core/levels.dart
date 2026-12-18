@@ -62,7 +62,7 @@ class LevelSpec {
     LevelSpec(
       number: 3,
       name: 'One paragraph',
-      blurb: 'Put a body paragraph in order. Watch for transition words.',
+      blurb: 'Put the body paragraphs in order. Watch for transition words.',
       coloredCards: false,
       namedSlots: true,
       boldTips: true,
@@ -94,15 +94,18 @@ class LevelSpec {
   static LevelSpec of(int number) => all[number - 1];
 
   /// The paragraphs this level plays, by index into the template.
-  /// Levels 1–2: the first paragraph. Level 3: the first body paragraph.
-  /// Levels 4–5: the whole essay.
+  /// Levels 1–2: the first paragraph. Level 3: every body paragraph, one
+  /// at a time (owner, 2026-12-18). Levels 4–5: the whole essay.
   List<int> scope(EssayTemplate t) {
     switch (number) {
       case 1 || 2:
         return [0];
       case 3:
-        final i = t.paragraphs.indexWhere((p) => p.family == Family.body);
-        return [i < 0 ? 0 : i];
+        final bodies = [
+          for (var i = 0; i < t.paragraphs.length; i++)
+            if (t.paragraphs[i].family == Family.body) i,
+        ];
+        return bodies.isEmpty ? [0] : bodies;
       default:
         return [for (var i = 0; i < t.paragraphs.length; i++) i];
     }
