@@ -86,6 +86,7 @@ void main() {
     expect(find.byKey(const ValueKey('hint_text')), findsOneWidget);
     expect(find.textContaining('Thesis'), findsWidgets);
     expect(find.text('0 of 3'), findsOneWidget);
+    expect(c.read(playProvider(key)).bouncedCardId, 'p0s2');
 
     for (var s = 0; s < 3; s++) {
       await dragTo(
@@ -95,6 +96,8 @@ void main() {
       );
     }
     expect(find.text('3 of 3'), findsOneWidget);
+    // A right drop ends the bounce, so no card wiggles again later (memo 32).
+    expect(c.read(playProvider(key)).bouncedCardId, isNull);
     expect(find.byKey(const ValueKey('quick_cheer')), findsOneWidget);
     expect(find.text('Intro done!'), findsOneWidget);
 

@@ -124,6 +124,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         lockedReason: _lockedReason(lib, essay, prog, level),
                         onPlay: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
+                            settings: RouteSettings(
+                              name:
+                                  'play level ${level.number} '
+                                  '"${essay.title}"',
+                            ),
                             builder: (_) => PlayScreen(
                               roundKey: (
                                 profileId: widget.profile.id,

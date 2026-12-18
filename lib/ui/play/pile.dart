@@ -42,7 +42,11 @@ class Pile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(6, 4, 6, 12),
             children: [
               for (final (i, c) in cards.indexed)
+                // Keyed here, on the list's own child, so a card keeps its
+                // element (and doesn't replay its wiggle) when one above it
+                // leaves the pile.
                 Padding(
+                  key: ValueKey('pile_${c.id}'),
                   padding: const EdgeInsets.only(bottom: 14),
                   child: _DraggableCard(
                     key: ValueKey('card_${c.id}'),

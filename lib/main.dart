@@ -7,6 +7,8 @@ import 'build_info.dart';
 import 'debug/debug_extensions.dart';
 import 'debug/dev_viewport.dart';
 import 'debug/reset_ui.dart';
+import 'feedback/activity_log.dart';
+import 'feedback/feedback_layer.dart';
 import 'ui/profiles/profile_picker.dart';
 import 'ui/theme/app_theme.dart';
 
@@ -36,6 +38,13 @@ class GrowYourEssayApp extends StatelessWidget {
       title: 'Grow Your Essay',
       debugShowCheckedModeBanner: false,
       navigatorKey: appNavigatorKey,
+      navigatorObservers: [ActivityObserver(activityLog)],
+      builder: kFeedbackEnabled
+          ? (context, child) => FeedbackLayer(
+              navigatorKey: appNavigatorKey,
+              child: child ?? const SizedBox.shrink(),
+            )
+          : null,
       theme: buildTheme(),
       home: const ProfilePicker(),
     );

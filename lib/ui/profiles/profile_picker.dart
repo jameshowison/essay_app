@@ -70,9 +70,12 @@ class ProfilePicker extends ConsumerWidget {
   }
 
   void _open(BuildContext context, Profile p) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => HomeScreen(profile: p)));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(name: 'home (${p.name})'),
+        builder: (_) => HomeScreen(profile: p),
+      ),
+    );
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {

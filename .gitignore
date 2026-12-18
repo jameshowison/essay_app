@@ -22,3 +22,7 @@ flutter_run*.log
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Tester notes pulled off devices (scripts/pull_feedback.sh)
+feedback_inbox/
+device_install.log

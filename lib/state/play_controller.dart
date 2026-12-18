@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/game.dart';
 import '../core/levels.dart';
+import '../feedback/activity_log.dart';
 import 'providers.dart';
 
 typedef RoundKey = ({String profileId, String essayId, int level});
@@ -47,7 +48,7 @@ class PlayState {
   PlayState copyWith({
     GameState? game,
     String? Function()? hint,
-    String? bouncedCardId,
+    String? Function()? bouncedCardId,
     int? bounceCount,
     String? Function()? draggingCardId,
     String? Function()? focusedCardId,
@@ -56,7 +57,7 @@ class PlayState {
   }) => PlayState(
     game: game ?? this.game,
     hint: hint != null ? hint() : this.hint,
-    bouncedCardId: bouncedCardId ?? this.bouncedCardId,
+    bouncedCardId: bouncedCardId != null ? bouncedCardId() : this.bouncedCardId,
     bounceCount: bounceCount ?? this.bounceCount,
     draggingCardId: draggingCardId != null
         ? draggingCardId()
@@ -82,6 +83,9 @@ class PlayController extends Notifier<PlayState> {
       level: LevelSpec.of(key.level),
       distractorSource: siblings.isEmpty ? null : siblings.first,
     );
+    activityLog.add(
+      'started level ${key.level} (${round.level.name}) on "${essay.title}"',
+    );
     return PlayState(game: round.start());
   }
 
@@ -96,17 +100,26 @@ class PlayController extends Notifier<PlayState> {
   void focus(String? cardId) =>
       state = state.copyWith(focusedCardId: () => cardId);
 
-  void dropOnSlot(String cardId) =>
-      _apply(state.game.dropOnSlot(cardId), cardId);
+  void dropOnSlot(String cardId) {
+    final g = state.game;
+    final box = (g.nextSlot(g.current) ?? 0) + 1;
+    _apply(
+      g.dropOnSlot(cardId),
+      cardId,
+      '${g.template.paragraphs[g.current].name} box $box',
+    );
+  }
 
-  void dropOnBin(String cardId) => _apply(state.game.dropOnBin(cardId), cardId);
+  void dropOnBin(String cardId) =>
+      _apply(state.game.dropOnBin(cardId), cardId, 'the bin');
 
-  void _apply(DropResult r, String cardId) {
+  void _apply(DropResult r, String cardId, String onto) {
+    _log(r, cardId, onto);
     if (!r.ok) {
       state = state.copyWith(
         game: r.state,
         hint: () => r.hint,
-        bouncedCardId: cardId,
+        bouncedCardId: () => cardId,
         bounceCount: state.bounceCount + 1,
         draggingCardId: () => null,
       );
@@ -115,6 +128,7 @@ class PlayController extends Notifier<PlayState> {
     state = state.copyWith(
       game: r.state,
       hint: () => null,
+      bouncedCardId: () => null,
       draggingCardId: () => null,
       focusedCardId: () => null,
       cheerFor: r.paragraphDone ? () => r.state.current : null,
@@ -127,6 +141,11 @@ class PlayController extends Notifier<PlayState> {
   void continueAfterCheer() {
     final g = state.game;
     final next = g.nextUnfinished;
+    activityLog.add(
+      next == null
+          ? 'tapped See your work'
+          : 'tapped On to ${g.template.paragraphs[next].name}',
+    );
     state = state.copyWith(
       cheerFor: () => null,
       game: next == null ? g : g.jumpTo(next),
@@ -134,14 +153,39 @@ class PlayController extends Notifier<PlayState> {
     );
   }
 
-  void jumpTo(int paragraph) => state = state.copyWith(
-    game: state.game.jumpTo(paragraph),
-    hint: () => null,
-    focusedCardId: () => null,
-  );
+  void jumpTo(int paragraph) {
+    activityLog.add(
+      'jumped to ${state.game.template.paragraphs[paragraph].name}',
+    );
+    state = state.copyWith(
+      game: state.game.jumpTo(paragraph),
+      hint: () => null,
+      focusedCardId: () => null,
+    );
+  }
 
-  void showHint() =>
-      state = state.copyWith(hint: () => state.game.nextSlotHint);
+  void showHint() {
+    activityLog.add('tapped Hint: "${state.game.nextSlotHint}"');
+    state = state.copyWith(hint: () => state.game.nextSlotHint);
+  }
+
+  /// One line for the activity log, e.g. `dropped p1s2 (Commentary,
+  /// "This means…") on Body 1 box 3: wrong, hint "…"`.
+  void _log(DropResult r, String cardId, String onto) {
+    final g = state.game;
+    final card = g.round.card(cardId);
+    final type = g.template.types.firstWhere((t) => t.id == card.typeId).name;
+    final words = card.sentence.text.split(' ');
+    final quote = words.length > 6
+        ? '${words.take(6).join(' ')}…'
+        : card.sentence.text;
+    activityLog.add(
+      'dropped $cardId ($type, "$quote") on $onto: '
+      '${r.ok ? 'right' : 'wrong, hint "${r.hint}"'}'
+      '${r.paragraphDone ? '; paragraph done' : ''}'
+      '${r.levelDone ? '; level done' : ''}',
+    );
+  }
 
   void dismissHint() => state = state.copyWith(hint: () => null);
 

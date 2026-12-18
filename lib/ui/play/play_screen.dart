@@ -39,9 +39,12 @@ class PlayScreen extends ConsumerWidget {
         game: ref.read(provider).game,
         stars: ctl.stars,
       );
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute<void>(builder: (_) => screen));
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: 'level ${roundKey.level} done'),
+          builder: (_) => screen,
+        ),
+      );
     });
 
     final game = play.game;

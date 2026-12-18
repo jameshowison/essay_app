@@ -64,6 +64,23 @@ disagree, this section wins.
   `~/Library/Containers/name.howison.essayApp/Data/Library/Application Support/name.howison.essayApp/store/`
   (`profiles.json`, `progress.<profileId>.json`).
 
+### Tester feedback
+
+- On in debug, and in tester installs (`bash scripts/ipad_test_install.sh
+  "Hazel iPad"`, which passes `--dart-define=FEEDBACK=true`). Hold two
+  fingers still for 0.7 s anywhere, or right-click on desktop. The note
+  takes typing or the keyboard's dictation mic.
+- Each note is a store key `feedback.<yyyyMMdd-HHmmss>`: text, screen
+  (route name), last action and recent activity (`lib/feedback/activity_log.dart`),
+  build, screen size, and a base64 PNG screenshot.
+- Pull: `bash scripts/pull_feedback.sh "Hazel iPad"` (the iPad must be
+  unlocked; CoreDevice error 4016 means locked) or `… macos`. Notes land in
+  `feedback_inbox/<device>/` (gitignored) with `notes.md`.
+- Voice memos: `swiftc -parse-as-library -O tool/transcribe.swift -o
+  /tmp/transcribe && /tmp/transcribe <files…>` transcribes on-device
+  (SpeechTranscriber). SFSpeechRecognizer fails here: Siri and Dictation
+  are off.
+
 ### Art
 
 - Axolotl sprites are drawn by `lib/ui/celebrate/axolotl_sprite.dart` from

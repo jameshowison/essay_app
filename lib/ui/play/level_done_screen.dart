@@ -185,7 +185,12 @@ class LevelDoneScreen extends ConsumerWidget {
 
   void _go(BuildContext context, RoundKey key) {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => PlayScreen(roundKey: key)),
+      MaterialPageRoute<void>(
+        settings: RouteSettings(
+          name: 'play level ${key.level} "${key.essayId}"',
+        ),
+        builder: (_) => PlayScreen(roundKey: key),
+      ),
     );
   }
 }
