@@ -1,0 +1,389 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T16:38:16Z"
+ },
+ "title": "Essay sorting game storyboard",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 5600,
+   "w": 1180,
+   "h": 820,
+   "title": "Layout A · Paper + side tray",
+   "radius": 24
+  },
+  "LayoutB.dc.html": {
+   "x": 1260,
+   "y": 5600,
+   "w": 1180,
+   "h": 820,
+   "title": "Layout B · Reads like the poster",
+   "radius": 24
+  },
+  "LayoutC.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 820,
+   "title": "iPad play screen · Layout C",
+   "radius": 24
+  },
+  "Story1Home.dc.html": {
+   "x": 1260,
+   "y": 0,
+   "w": 1180,
+   "h": 820,
+   "title": "1 · Home",
+   "radius": 24
+  },
+  "Story2Level1.dc.html": {
+   "x": 2520,
+   "y": 0,
+   "w": 1180,
+   "h": 820,
+   "title": "2 · Level 1: Color match",
+   "radius": 24
+  },
+  "Story3Level2.dc.html": {
+   "x": 3780,
+   "y": 0,
+   "w": 1180,
+   "h": 820,
+   "title": "3 · Level 2: Name the sentence",
+   "radius": 24
+  },
+  "Story4Level3.dc.html": {
+   "x": 5040,
+   "y": 0,
+   "w": 1180,
+   "h": 820,
+   "title": "4 · Level 3: One paragraph",
+   "radius": 24
+  },
+  "Story5Level4.dc.html": {
+   "x": 0,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "5 · Level 4: Whole essay",
+   "radius": 24
+  },
+  "Story6Level5.dc.html": {
+   "x": 1260,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "6 · Level 5: Mix-up",
+   "radius": 24
+  },
+  "Story7Oops.dc.html": {
+   "x": 2520,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "7 · A wrong drop",
+   "radius": 24
+  },
+  "Story8Done.dc.html": {
+   "x": 5040,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "8 · Finished",
+   "radius": 24
+  },
+  "Story9Cheer.dc.html": {
+   "x": 3780,
+   "y": 1640,
+   "w": 1180,
+   "h": 820,
+   "title": "7b · Paragraph done: quick cheer",
+   "radius": 24
+  },
+  "PhoneA.dc.html": {
+   "x": 2520,
+   "y": 5600,
+   "w": 667,
+   "h": 375,
+   "title": "Phone A · Squashed and suggestive",
+   "radius": 16
+  },
+  "PhoneB1.dc.html": {
+   "x": 3267,
+   "y": 5600,
+   "w": 667,
+   "h": 375,
+   "title": "Phone B · Slide-out trays (closed)",
+   "radius": 16
+  },
+  "PhoneB2.dc.html": {
+   "x": 4014,
+   "y": 5600,
+   "w": 667,
+   "h": 375,
+   "title": "Phone B · Pile tray open, dragging",
+   "radius": 16
+  },
+  "PhoneB3.dc.html": {
+   "x": 4761,
+   "y": 5600,
+   "w": 667,
+   "h": 375,
+   "title": "Phone B · Essay map tray open",
+   "radius": 16
+  },
+  "PhoneC1.dc.html": {
+   "x": 0,
+   "y": 3600,
+   "w": 667,
+   "h": 375,
+   "title": "Phone landscape · Focus pane on top",
+   "radius": 16
+  },
+  "PhoneC2.dc.html": {
+   "x": 747,
+   "y": 3600,
+   "w": 667,
+   "h": 375,
+   "title": "Phone landscape · Shortened only when it won’t fit",
+   "radius": 16
+  },
+  "PhoneCheer.dc.html": {
+   "x": 1494,
+   "y": 3600,
+   "w": 667,
+   "h": 375,
+   "title": "Phone · Paragraph done",
+   "radius": 16
+  },
+  "PortraitP1.dc.html": {
+   "x": 2241,
+   "y": 3600,
+   "w": 375,
+   "h": 667,
+   "title": "Portrait · Tap a card, read it below",
+   "radius": 16
+  },
+  "PortraitP2.dc.html": {
+   "x": 2696,
+   "y": 3600,
+   "w": 375,
+   "h": 667,
+   "title": "Portrait · Drag the card up",
+   "radius": 16
+  }
+ },
+ "order": [
+  "LayoutC.dc.html",
+  "Story1Home.dc.html",
+  "Story2Level1.dc.html",
+  "Story3Level2.dc.html",
+  "Story4Level3.dc.html",
+  "Story5Level4.dc.html",
+  "Story6Level5.dc.html",
+  "Story7Oops.dc.html",
+  "Story9Cheer.dc.html",
+  "Story8Done.dc.html",
+  "PhoneC1.dc.html",
+  "PhoneC2.dc.html",
+  "PhoneCheer.dc.html",
+  "PortraitP1.dc.html",
+  "PortraitP2.dc.html",
+  "Main.dc.html",
+  "LayoutB.dc.html",
+  "PhoneA.dc.html",
+  "PhoneB1.dc.html",
+  "PhoneB2.dc.html",
+  "PhoneB3.dc.html"
+ ],
+ "notes": {
+  "nA": {
+   "x": 0,
+   "y": 6460,
+   "w": 520,
+   "text": "A · Paper + side tray. The essay stays on the left like a real page; sentences wait in a column on the right. Short drags, everything visible.",
+   "size": "l",
+   "fill": "orange"
+  },
+  "nB": {
+   "x": 1260,
+   "y": 6460,
+   "w": 520,
+   "text": "B · Reads like the poster. Placed sentences flow together as highlighted text, so she watches a real paragraph form. Sentences sit in a row along the bottom.",
+   "size": "l",
+   "fill": "orange"
+  },
+  "nC": {
+   "x": 0,
+   "y": 860,
+   "w": 520,
+   "text": "C · One paragraph at a time. Left: the paragraphs (tap to jump). Top: the sentence order with arrows. Placed sentences run together at their real length; empty boxes wait below.",
+   "size": "l",
+   "fill": "orange"
+  },
+  "s1": {
+   "x": 1260,
+   "y": 860,
+   "w": 520,
+   "text": "Pick a topic, then a level. Locking later levels is optional.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "s2": {
+   "x": 2520,
+   "y": 860,
+   "w": 520,
+   "text": "Colored sentences, colored and labeled boxes. Pure color matching.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "s3": {
+   "x": 3780,
+   "y": 860,
+   "w": 520,
+   "text": "Sentences lose their color. A white card turns its box’s color when it lands in the right place.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "s4": {
+   "x": 5040,
+   "y": 860,
+   "w": 520,
+   "text": "One body paragraph. Transition words (First, For example, This means) are marked as clues.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "s5": {
+   "x": 0,
+   "y": 2500,
+   "w": 520,
+   "text": "Whole essay, one paragraph at a time. Boxes and the order strip keep their colors but lose their names. The pile also holds sentences for later paragraphs.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "s6": {
+   "x": 1260,
+   "y": 2500,
+   "w": 520,
+   "text": "Two essays mixed. Sentences from the other topic go in the Doesn’t-belong bin.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "s7": {
+   "x": 2520,
+   "y": 2500,
+   "w": 520,
+   "text": "A wrong drop: the card slides back and a hint explains the sentence’s job. No red X, nothing lost.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "s8": {
+   "x": 5040,
+   "y": 2500,
+   "w": 520,
+   "text": "Level done: a celebration GIF, the paragraph in color, and Read it to me uses the iPad’s voice so she hears the flow.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "CHOSEN · iPad: layout C, one play-through",
+   "kind": "title1",
+   "maxW": 6220
+  },
+  "t2": {
+   "x": 0,
+   "y": 3300,
+   "text": "CHOSEN · Phones (iPhone SE, real size): landscape + portrait",
+   "kind": "title1",
+   "maxW": 3071
+  },
+  "s9": {
+   "x": 3780,
+   "y": 2500,
+   "w": 520,
+   "text": "After each paragraph: a quick cheer GIF (a few seconds), then on to the next one.",
+   "size": "l",
+   "fill": "blue"
+  },
+  "t3": {
+   "x": 0,
+   "y": 5300,
+   "text": "CONSIDERED AND SET ASIDE · iPad layouts A and B, phone options A and B",
+   "kind": "title1",
+   "maxW": 5428
+  },
+  "pP": {
+   "x": 2241,
+   "y": 4307,
+   "w": 600,
+   "size": "l",
+   "fill": "orange",
+   "text": "Portrait option · Focus pane at the bottom, by the thumb. Tap a short card to read it in full below, then drag the card up into the glowing box. Cards not in focus grey out."
+  },
+  "pA": {
+   "x": 2520,
+   "y": 6015,
+   "w": 520,
+   "size": "l",
+   "fill": "orange",
+   "text": "A · Everything stays on screen. The essay map shrinks to thin bars, the order strip names only the next slot, and the pile becomes a deck she flips through one card at a time."
+  },
+  "pB1": {
+   "x": 3267,
+   "y": 6015,
+   "w": 520,
+   "size": "l",
+   "fill": "orange",
+   "text": "B · Slide-out trays. The paper gets the full width, so the strip and boxes keep their names. Edge tabs open the essay map (left) and the pile (right)."
+  },
+  "pB2": {
+   "x": 4014,
+   "y": 6015,
+   "w": 520,
+   "size": "l",
+   "fill": "blue",
+   "text": "Pile open: she drags a card out, and the tray slides shut as soon as the card leaves it, so every box is reachable."
+  },
+  "pB3": {
+   "x": 4761,
+   "y": 6015,
+   "w": 520,
+   "size": "l",
+   "fill": "blue",
+   "text": "Essay map open over the page. Tap a paragraph to jump there; tap outside to close."
+  },
+  "pC1": {
+   "x": 0,
+   "y": 4015,
+   "w": 520,
+   "size": "l",
+   "fill": "orange",
+   "text": "C · Picked-up sentences show in full in the focus pane at the top. Pile cards show their first words; the one in focus is outlined with a grip, the rest grey out. The paragraph shows full sentences while they fit. No hidden drawers."
+  },
+  "pC2": {
+   "x": 747,
+   "y": 4015,
+   "w": 520,
+   "size": "l",
+   "fill": "blue",
+   "text": "When the paragraph won’t fit, the longest placed sentences shorten first, so it still reads as one run-on paragraph. Tap one to see it in full up top (drawn shortened to show the rule)."
+  },
+  "pCh": {
+   "x": 1494,
+   "y": 4015,
+   "w": 520,
+   "size": "l",
+   "fill": "blue",
+   "text": "Paragraph done on a phone, over layout C: GIF beside the message to fit the short screen."
+  }
+ },
+ "designSystems": []
+}
