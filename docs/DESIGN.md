@@ -134,6 +134,27 @@ the conclusion, so a child can tie each back to it.
   **Read it to me** (iPad voice), Play again and Next level sit in a bar.
   The last paragraph gets no separate quick cheer. (2026-12-18; there used
   to be a separate level-done screen.)
+- **Undo** (top bar) takes back the last right drop or binning: the sentence
+  returns to the pile, so a grown-up can ask about it again. Mistakes made
+  since still count. (2026-12-18)
+
+### Reasons and creatures (2026-12-18, owner)
+- At the end of the intro (Levels 2, 5, 6) the child **swipes a highlighter**
+  over each reason in the thesis, then **picks a creature** for it (🐞 🐳 🦋
+  🐌 🦔 🦖 🐧 🐠; not the avatars). The marks are grey: color means type.
+  "Show me" marks the next reason. Creatures are saved per child per essay.
+- In each body paragraph (Levels 3, 5, 6) the creatures sit in the pinned
+  thesis. Once the topic sentence is placed, a **well** appears by it, and
+  the child drags in the creature of the reason this paragraph backs up
+  (reason k ↔ body paragraph k). The paragraph isn't done until it matches.
+- Essays list their `reasons` word for word, in thesis order.
+- **Ordered repeats** ("Background 1", "Background 2") are numbered, with a
+  "then" arrow between their boxes and a dark arrow between their pills.
+  The two-Background personal intro is ordered: "Tell it in the order it
+  happened."
+- The conclusion pins the **hook and the thesis** (in intro order); the
+  closing echoes the hook.
+- The pile scrolls with a visible bar; cards lift only on a sideways drag.
 - GIFs: a **curated set stored in the app** (offline, nothing unexpected);
   grown-ups can add their own.
   *(2026-12-18: replaced by the **axolotl celebration sprites**, drawn in

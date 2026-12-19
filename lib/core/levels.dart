@@ -28,6 +28,7 @@ class LevelSpec {
     required this.boldTips,
     required this.laterInPile,
     required this.distractors,
+    this.reasons = false,
   });
 
   final int number;
@@ -52,6 +53,11 @@ class LevelSpec {
   /// per paragraph, plus a "Doesn't belong" bin.
   final int distractors;
 
+  /// The thesis's reasons are in play: marked with creatures at the end of
+  /// the intro, matched to each body paragraph (owner, 2026-12-18). Not on
+  /// Level 1 (just colors) or Level 4 (no body paragraphs).
+  final bool reasons;
+
   /// Every level names its boxes on the tablet, to re-teach the types
   /// (owner, 2026-12-18), so naming is the layout's choice, not the level's.
   static const all = [
@@ -74,6 +80,7 @@ class LevelSpec {
       boldTips: false,
       laterInPile: 0,
       distractors: 0,
+      reasons: true,
     ),
     LevelSpec(
       number: 3,
@@ -84,6 +91,7 @@ class LevelSpec {
       boldTips: true,
       laterInPile: 0,
       distractors: 0,
+      reasons: true,
     ),
     LevelSpec(
       number: 4,
@@ -104,6 +112,7 @@ class LevelSpec {
       boldTips: false,
       laterInPile: 1,
       distractors: 0,
+      reasons: true,
     ),
     LevelSpec(
       number: 6,
@@ -114,6 +123,7 @@ class LevelSpec {
       boldTips: false,
       laterInPile: 1,
       distractors: 2,
+      reasons: true,
     ),
   ];
 

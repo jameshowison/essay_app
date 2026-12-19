@@ -87,7 +87,9 @@
       "spotlight": {
         "type": "thesis",
         "why": "The thesis is the most important sentence. It's your big answer, and every body paragraph backs it up."
-      }
+      },
+      "orderMatters": true,
+      "orderReason": "Tell it in the order it happened."
     },
     {
       "id": "body1",
@@ -102,7 +104,10 @@
       "spotlight": {
         "type": "topic",
         "why": "The topic sentence gives the paragraph's main idea. It's one of the reasons in your thesis."
-      }
+      },
+      "recall": [
+        "thesis"
+      ]
     },
     {
       "id": "body2",
@@ -117,7 +122,10 @@
       "spotlight": {
         "type": "topic",
         "why": "The topic sentence gives the paragraph's main idea. It's one of the reasons in your thesis."
-      }
+      },
+      "recall": [
+        "thesis"
+      ]
     },
     {
       "id": "conclusion",
@@ -131,7 +139,11 @@
       "spotlight": {
         "type": "restate",
         "why": "The restated thesis says your big answer again, in new words, so the reader remembers it."
-      }
+      },
+      "recall": [
+        "hook",
+        "thesis"
+      ]
     }
   ]
 }

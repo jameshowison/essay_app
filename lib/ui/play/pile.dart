@@ -10,7 +10,7 @@ import '../widgets/dashed_box.dart';
 /// The pile: sentence cards, slightly rotated; the dragged card lifts
 /// (DESIGN.md §3). Level 1 cards wear their color; the rest are white,
 /// with transition words bold on Level 3. Level 5 adds the bin.
-class Pile extends StatelessWidget {
+class Pile extends StatefulWidget {
   const Pile({
     super.key,
     required this.play,
@@ -27,9 +27,27 @@ class Pile extends StatelessWidget {
   final double cardWidth;
 
   @override
+  State<Pile> createState() => _PileState();
+}
+
+class _PileState extends State<Pile> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final play = widget.play;
     final game = play.game;
     final cards = game.pile;
+    final cardWidth = widget.cardWidth;
+    final onDragStart = widget.onDragStart;
+    final onDragEnd = widget.onDragEnd;
+    final onDropInBin = widget.onDropInBin;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -37,37 +55,47 @@ class Pile extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 10, left: 4),
           child: Text('The pile', style: heading(16, color: Neutral.muted)),
         ),
+        // An always-visible bar shows there is more below (iPad note,
+        // 2026-12-18). Cards only lift on a sideways drag, so an up-down
+        // swipe on a card scrolls the pile.
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(6, 4, 6, 12),
-            children: [
-              for (final (i, c) in cards.indexed)
-                // Keyed here, on the list's own child, so a card keeps its
-                // element (and doesn't replay its wiggle) when one above it
-                // leaves the pile.
-                Padding(
-                  key: ValueKey('pile_${c.id}'),
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: _DraggableCard(
-                    key: ValueKey('card_${c.id}'),
-                    card: c,
-                    game: game,
-                    tilt: (i.isEven ? 1 : -1) * 1.2 * pi / 180,
-                    width: cardWidth,
-                    bounce: play.bouncedCardId == c.id ? play.bounceCount : 0,
-                    onDragStart: () => onDragStart(c.id),
-                    onDragEnd: onDragEnd,
+          child: Scrollbar(
+            controller: _scroll,
+            thumbVisibility: true,
+            thickness: 8,
+            radius: const Radius.circular(4),
+            child: ListView(
+              controller: _scroll,
+              padding: const EdgeInsets.fromLTRB(6, 4, 14, 12),
+              children: [
+                for (final (i, c) in cards.indexed)
+                  // Keyed here, on the list's own child, so a card keeps its
+                  // element (and doesn't replay its wiggle) when one above it
+                  // leaves the pile.
+                  Padding(
+                    key: ValueKey('pile_${c.id}'),
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _DraggableCard(
+                      key: ValueKey('card_${c.id}'),
+                      card: c,
+                      game: game,
+                      tilt: (i.isEven ? 1 : -1) * 1.2 * pi / 180,
+                      width: cardWidth,
+                      bounce: play.bouncedCardId == c.id ? play.bounceCount : 0,
+                      onDragStart: () => onDragStart(c.id),
+                      onDragEnd: onDragEnd,
+                    ),
                   ),
-                ),
-              if (cards.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text(
-                    'All placed!',
-                    style: TextStyle(fontSize: 18, color: Neutral.muted),
+                if (cards.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text(
+                      'All placed!',
+                      style: TextStyle(fontSize: 18, color: Neutral.muted),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         if (game.round.level.distractors > 0)
@@ -105,6 +133,9 @@ class _DraggableCard extends StatelessWidget {
     final face = SentenceCard(card: card, game: game);
     return Draggable<String>(
       data: card.id,
+      // The paper is to the left: a sideways drag lifts the card, an
+      // up-down one scrolls the pile.
+      affinity: Axis.horizontal,
       onDragStarted: onDragStart,
       onDragEnd: (_) => onDragEnd(),
       feedback: Material(

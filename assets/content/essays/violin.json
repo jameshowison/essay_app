@@ -3,6 +3,10 @@
   "templateId": "poster",
   "title": "What the Violin Taught Me",
   "personal": true,
+  "reasons": [
+    "taught me patience",
+    "showed me that mistakes help me grow"
+  ],
   "paragraphs": [
     [
       {

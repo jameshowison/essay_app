@@ -3,7 +3,6 @@ import 'package:essay_app/services/store_memory.dart';
 import 'package:essay_app/state/play_controller.dart';
 import 'package:essay_app/state/providers.dart';
 import 'package:essay_app/ui/play/play_screen.dart';
-import 'package:essay_app/ui/play/running_paragraph.dart';
 import 'package:essay_app/ui/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,14 +132,10 @@ void main() {
       level: 3,
     ));
     expect(find.byKey(const ValueKey('thesis_strip')), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (w) =>
-            w is RunningParagraph &&
-            w.plainText.startsWith('Libraries matter because'),
-      ),
-      findsOneWidget,
-    );
+    // The thesis, with its reasons' creatures ready to drag.
+    expect(find.byKey(const ValueKey('thesis_reasons')), findsOneWidget);
+    expect(find.textContaining('Libraries matter because'), findsOneWidget);
+    expect(find.byKey(const ValueKey('creature_token_0')), findsOneWidget);
     final k = (profileId: 'kid', essayId: 'libraries', level: 3);
     for (var s = 0; s < 4; s++) {
       await dragTo(
@@ -149,6 +144,23 @@ void main() {
         find.byKey(ValueKey('slot_$s')),
       );
     }
+    // All four sentences are in, but the paragraph waits for its reason:
+    // drag reason 1's creature from the thesis into the well.
+    expect(c.read(playProvider(k)).cheerFor, isNull);
+    expect(find.byKey(const ValueKey('reason_well')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hint_text')), findsOneWidget);
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('creature_token_1')),
+      find.byKey(const ValueKey('reason_well')),
+    );
+    expect(c.read(playProvider(k)).cheerFor, isNull, reason: 'wrong reason');
+    expect(find.textContaining('goes with Body 2'), findsOneWidget);
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('creature_token_0')),
+      find.byKey(const ValueKey('reason_well')),
+    );
     expect(c.read(playProvider(k)).cheerFor, 1);
     expect(find.byKey(const ValueKey('quick_cheer')), findsOneWidget);
     expect(find.byKey(const ValueKey('spotlight_1')), findsOneWidget);
@@ -174,6 +186,21 @@ void main() {
         find.byKey(ValueKey('slot_$s')),
       );
     }
+    // The intro holds the thesis: mark its reasons first ("Show me" marks
+    // the next one), pick creatures, then the cheer.
+    expect(find.byKey(const ValueKey('reasons_step')), findsOneWidget);
+    expect(find.byKey(const ValueKey('quick_cheer')), findsNothing);
+    for (var r = 0; r < 2; r++) {
+      await tester.tap(find.byKey(const ValueKey('reasons_show')));
+      await settle(tester);
+      await tester.tap(find.byKey(ValueKey('creature_${r + 2}')));
+      await settle(tester);
+    }
+    await tester.tap(find.byKey(const ValueKey('reasons_done')));
+    await settle(tester);
+    expect(c.read(playProvider(k)).creatures, ['🦋', '🐌']);
+    final saved = await c.read(progressProvider('kid').future);
+    expect(saved.creaturesFor('libraries', 2), ['🦋', '🐌']);
     expect(find.byKey(ValueKey('left_out_${later.id}')), findsOneWidget);
     expect(find.text('You didn’t fall for it!'), findsOneWidget);
     expect(find.byKey(const ValueKey('thesis_strip')), findsNothing);
@@ -194,6 +221,49 @@ void main() {
   testWidgets('lays out without overflow in a desktop window', (tester) async {
     await pumpPlay(tester, key, size: const Size(1440, 900));
     expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('Undo puts the last placed sentence back in the pile and '
+      'keeps the mistakes', (tester) async {
+    final c = await pumpPlay(tester, key);
+    expect(
+      tester.widget<OutlinedButton>(find.byKey(const ValueKey('undo'))).enabled,
+      isFalse,
+    );
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('card_p0s1')),
+      find.byKey(const ValueKey('slot_0')),
+    ); // wrong
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('card_p0s0')),
+      find.byKey(const ValueKey('slot_0')),
+    );
+    expect(find.text('1 of 3'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('undo')));
+    await settle(tester);
+    expect(find.text('0 of 3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('card_p0s0')), findsOneWidget);
+    expect(c.read(playProvider(key)).game.wrongDrops, 1);
+    await unmount(tester);
+  });
+
+  testWidgets('ordered repeats are numbered, with a then-arrow', (
+    tester,
+  ) async {
+    await pumpPlay(tester, (profileId: 'kid', essayId: 'biscuit', level: 1));
+    expect(find.textContaining('Background 1'), findsWidgets);
+    expect(find.textContaining('Background 2'), findsWidgets);
+    expect(find.byKey(const ValueKey('then_2')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the conclusion pins the hook and the thesis', (tester) async {
+    await pumpPlay(tester, (profileId: 'kid', essayId: 'libraries', level: 4));
+    expect(find.byKey(const ValueKey('recall_hook')), findsOneWidget);
+    expect(find.byKey(const ValueKey('recall_thesis')), findsOneWidget);
     await unmount(tester);
   });
 }

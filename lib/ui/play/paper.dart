@@ -54,21 +54,40 @@ class EmptySlots extends StatelessWidget {
     final spec = game.currentSpec;
     final next = game.nextSlot(game.current);
     if (next == null) return const SizedBox.shrink();
+    String name(int s) {
+      final n = spec.orderNumber(s);
+      final base = t.type(spec.slots[s]).name;
+      return n == null ? base : '$base $n';
+    }
+
     return Wrap(
       spacing: 16,
       runSpacing: 16,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (var s = next; s < spec.slots.length; s++)
+        for (var s = next; s < spec.slots.length; s++) ...[
+          // Ordered repeats ("Background 1", then "Background 2") get an
+          // arrow between their boxes (owner, 2026-12-18).
+          if (s > next && spec.followsInOrder(s))
+            Row(
+              key: ValueKey('then_$s'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('then', style: heading(15, weight: 500)),
+                const Icon(Icons.arrow_forward_rounded, color: Neutral.ink),
+              ],
+            ),
           _Slot(
             key: ValueKey('slot_$s'),
             number: s + 1,
             shade: colors[spec.slots[s]],
-            name: named ? t.type(spec.slots[s]).name : null,
+            name: named ? name(s) : null,
             job: named ? t.type(spec.slots[s]).job : null,
             isNext: s == next,
             size: slotSize,
             onDrop: onDrop,
           ),
+        ],
       ],
     );
   }

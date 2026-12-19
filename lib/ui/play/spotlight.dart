@@ -70,26 +70,61 @@ class Spotlight extends StatelessWidget {
   }
 }
 
-/// The thesis, pinned above the body paragraphs and the conclusion, so a
-/// child can tie each one back to it (owner, 2026-12-18, memo 28).
-class ThesisStrip extends StatelessWidget {
-  const ThesisStrip({super.key, required this.game});
+/// Earlier sentences pinned above this paragraph, from the template's
+/// `recall`: the thesis above a body paragraph (owner, memo 28), the hook
+/// and thesis above the conclusion (iPad note, 2026-12-18). Shown in essay
+/// order, though the conclusion echoes them in reverse.
+class RecallStrip extends StatelessWidget {
+  const RecallStrip({super.key, required this.game, this.thesisRow});
 
   final GameState game;
 
-  /// Shown when the thesis exists and isn't in the paragraph being played.
-  static bool showsFor(GameState g) {
-    final spot = g.template.thesisSpot;
-    return spot != null && g.current != spot.paragraph;
-  }
+  /// Replaces the plain thesis line (the reasons and their creatures).
+  final Widget? thesisRow;
+
+  static bool showsFor(GameState g) => g.currentSpec.recall.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final t = game.template;
-    final spot = t.thesisSpot;
-    if (spot == null) return const SizedBox.shrink();
-    final typeId = t.paragraphs[spot.paragraph].slots[spot.slot];
-    final sentence = game.round.essay.paragraphs[spot.paragraph][spot.slot];
+    final spec = game.currentSpec;
+    final colors = TypeColors.of(t);
+    final thesis = t.thesisSpot;
+    final rows = <Widget>[];
+    for (final typeId in spec.recall) {
+      final spot = t.recallSpot(game.current, typeId);
+      if (spot == null) continue;
+      final sentence = game.round.essay.paragraphs[spot.paragraph][spot.slot];
+      final isThesis = thesis != null && spot == thesis;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Column(
+            key: ValueKey('recall_$typeId'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.type(typeId).name,
+                style: heading(14, weight: 600, color: Neutral.muted),
+              ),
+              if (isThesis && thesisRow != null)
+                thesisRow!
+              else
+                RunningParagraph(
+                  sentences: [(typeId, sentence)],
+                  colors: colors,
+                  fontSize: 17,
+                  indent: false,
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final lead = spec.family == Family.conclusion
+        ? 'From your intro. Your conclusion echoes these.'
+        : 'From your intro. This paragraph backs up the thesis.';
     return Container(
       key: const ValueKey('thesis_strip'),
       width: double.infinity,
@@ -103,19 +138,10 @@ class ThesisStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            game.currentSpec.family == Family.conclusion
-                ? 'The ${t.type(typeId).name.toLowerCase()} your conclusion '
-                      'echoes'
-                : 'The ${t.type(typeId).name.toLowerCase()} this paragraph '
-                      'backs up',
+            lead,
             style: const TextStyle(fontSize: 13, color: Neutral.muted),
           ),
-          RunningParagraph(
-            sentences: [(typeId, sentence)],
-            colors: TypeColors.of(t),
-            fontSize: 17,
-            indent: false,
-          ),
+          ...rows,
         ],
       ),
     );

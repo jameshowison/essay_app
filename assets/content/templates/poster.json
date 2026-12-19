@@ -101,7 +101,10 @@
       "spotlight": {
         "type": "topic",
         "why": "The topic sentence gives the paragraph's main idea. It's one of the reasons in your thesis."
-      }
+      },
+      "recall": [
+        "thesis"
+      ]
     },
     {
       "id": "body2",
@@ -116,7 +119,10 @@
       "spotlight": {
         "type": "topic",
         "why": "The topic sentence gives the paragraph's main idea. It's one of the reasons in your thesis."
-      }
+      },
+      "recall": [
+        "thesis"
+      ]
     },
     {
       "id": "conclusion",
@@ -130,7 +136,11 @@
       "spotlight": {
         "type": "restate",
         "why": "The restated thesis says your big answer again, in new words, so the reader remembers it."
-      }
+      },
+      "recall": [
+        "hook",
+        "thesis"
+      ]
     }
   ]
 }

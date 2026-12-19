@@ -114,8 +114,14 @@ class ProgressNotifier extends AsyncNotifier<Progress> {
     return Progress.fromJson(jsonDecode(raw) as Map<String, Object?>);
   }
 
-  Future<void> record(String essayId, int level, int stars) async {
-    final now = (await future).record(essayId, level, stars);
+  Future<void> record(String essayId, int level, int stars) =>
+      _save((p) => p.record(essayId, level, stars));
+
+  Future<void> setCreatures(String essayId, List<String> chosen) =>
+      _save((p) => p.withCreatures(essayId, chosen));
+
+  Future<void> _save(Progress Function(Progress) change) async {
+    final now = change(await future);
     state = AsyncData(now);
     await _store.write(progressKey(profileId), jsonEncode(now.toJson()));
   }

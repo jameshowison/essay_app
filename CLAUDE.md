@@ -56,7 +56,13 @@ disagree, this section wins.
     `paper_title`, `thesis_strip`, `hint_text`, `quick_cheer`,
     `cheer_continue`, `spotlight_<p>`, `left_out_<card>`,
     `finished_paper`, `level_done_title`, `play_again`, `next_level`,
-    `play_level_<n>`, `essay_<id>`, `profile_<id>`, `add_profile`, `back`.
+    `play_level_<n>`, `essay_<id>`, `profile_<id>`, `add_profile`, `back`,
+    `undo`, `reasons_step`, `word_<i>`, `creature_<i>`, `reasons_show`,
+    `reasons_done`, `reason_well`, `then_<slot>`, `recall_<type>`.
+  - Creatures in the thesis strip (`creature_token_<k>`) sit in a text
+    span, so Marionette doesn't list them: take their position from a
+    screenshot (image px ÷ the screenshot's scale). A highlighter mark is a
+    swipe across `word_<i>` centres.
   - Logs: read `flutter_run_<device>.log` (no LogCollector configured).
   - Debug extensions (`lib/debug/`, MCP only; the CLI can't call them):
     `resetUi`, `seedState` (fixtures `empty`, `two_kids`, `list`),

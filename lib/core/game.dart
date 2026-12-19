@@ -125,8 +125,28 @@ class Round {
     current: scope.first,
     placed: {for (final p in scope) p: const []},
     binned: const {},
+    matched: const {},
     wrongDrops: 0,
   );
+
+  /// For a body paragraph in a level with reasons: which of the thesis's
+  /// reasons it backs up (body paragraph k, reason k). Else null.
+  int? reasonFor(int p) {
+    if (!level.reasons || essay.reasons.isEmpty) return null;
+    if (template.paragraphs[p].family != Family.body) return null;
+    final k = [
+      for (var i = 0; i < p; i++)
+        if (template.paragraphs[i].family == Family.body) i,
+    ].length;
+    return k < essay.reasons.length ? k : null;
+  }
+
+  /// Whether finishing paragraph [p] starts the reason-marking step: it
+  /// holds the thesis, and the level plays reasons.
+  bool marksReasonsAfter(int p) =>
+      level.reasons &&
+      essay.reasons.isNotEmpty &&
+      template.thesisSpot?.paragraph == p;
 }
 
 /// What happened when a card was dropped.
@@ -149,6 +169,7 @@ class GameState {
     required this.current,
     required this.placed,
     required this.binned,
+    required this.matched,
     required this.wrongDrops,
   });
 
@@ -163,7 +184,14 @@ class GameState {
 
   /// Distractors dropped in the "Doesn't belong" bin.
   final Set<String> binned;
+
+  /// Body paragraphs whose reason creature is in the well.
+  final Set<int> matched;
   final int wrongDrops;
+
+  /// Paragraph [p] still needs its reason's creature (all its sentences
+  /// may be placed already).
+  bool needsReason(int p) => round.reasonFor(p) != null && !matched.contains(p);
 
   EssayTemplate get template => round.template;
   ParagraphSpec get currentSpec => template.paragraphs[current];
@@ -184,6 +212,7 @@ class GameState {
 
   bool isParagraphDone(int p) =>
       nextSlot(p) == null &&
+      !needsReason(p) &&
       !remaining.any((c) => c.isDistractor && c.paragraph == p);
 
   bool get isLevelDone => round.scope.every(isParagraphDone);
@@ -229,9 +258,38 @@ class GameState {
   /// Hint for the glowing slot (the Hint button).
   String? get nextSlotHint {
     final s = nextSlot(current);
-    if (s == null) return null;
+    if (s == null) {
+      return needsReason(current) ? reasonHint : null;
+    }
     final t = template.type(currentSpec.slots[s]);
     return 'Next is the ${t.name}: ${t.job}.';
+  }
+
+  static const reasonHint =
+      'Which reason from the thesis does this paragraph back up? Drag its '
+      'creature into the circle by the topic sentence.';
+
+  /// Drop reason [k]'s creature in the current paragraph's well.
+  DropResult matchReason(int k) {
+    final want = round.reasonFor(current);
+    if (want == null || matched.contains(current)) {
+      return DropResult._(this, ok: false);
+    }
+    if (k != want) {
+      final other = [
+        for (var p = 0; p < template.paragraphs.length; p++)
+          if (round.reasonFor(p) == k) template.paragraphs[p].name,
+      ];
+      return DropResult._(
+        _copy(wrongDrops: wrongDrops + 1),
+        ok: false,
+        hint: other.isEmpty
+            ? 'Not this one. Read the topic sentence again.'
+            : 'That reason goes with ${other.first}. Read the topic sentence '
+                  'again: which reason is it about?',
+      );
+    }
+    return DropResult._(_copy(matched: {...matched, current}), ok: true);
   }
 
   /// Drop [cardId] on the current paragraph's glowing slot.
@@ -292,16 +350,22 @@ class GameState {
     return '$lead a ${t.name}: ${t.job}.';
   }
 
+  /// This state with [n] wrong drops: undo goes back a placement but keeps
+  /// the mistakes made since, so it can't win back stars.
+  GameState withWrongDrops(int n) => _copy(wrongDrops: n);
+
   GameState _copy({
     int? current,
     Map<int, List<String>>? placed,
     Set<String>? binned,
+    Set<int>? matched,
     int? wrongDrops,
   }) => GameState._(
     round: round,
     current: current ?? this.current,
     placed: placed ?? this.placed,
     binned: binned ?? this.binned,
+    matched: matched ?? this.matched,
     wrongDrops: wrongDrops ?? this.wrongDrops,
   );
 }

@@ -43,6 +43,11 @@ example essays.
   with why it matters in each cheer; a cheer for a later sentence rightly
   left in the pile; level done on the paper, not a separate screen;
   Commentary cyan-blue (#0EA5E9), not teal; the pile wiggle bug fixed.
+- From the iPad notes (feedback_inbox, 2026-12-18), built: pile scroll
+  bar and sideways-only card drags; Undo; the hook pinned on the
+  conclusion; ordered repeats numbered with a "then" arrow; thesis reasons
+  marked with a highlighter and creatures, matched to each body paragraph
+  in a well. Design in DESIGN.md §5.
 - Axolotl sprites instead of GIFs. The logo is the leucistic calculating
   axolotl (docs/design/axolotl-sprites/README.md, "In the app").
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/game.dart';
 import '../../debug/build_stamp.dart';
 import '../../state/play_controller.dart';
 import '../../state/providers.dart';
@@ -13,6 +14,7 @@ import 'level_done.dart';
 import 'order_strip.dart';
 import 'paper.dart';
 import 'pile.dart';
+import 'reasons.dart';
 import 'spotlight.dart';
 
 /// The play screen. Drag and focus state live in [playProvider], above the
@@ -32,24 +34,40 @@ class PlayScreen extends ConsumerWidget {
     final ctl = ref.read(provider.notifier);
 
     final game = play.game;
+    // The reason-marking step comes first, over whatever follows the intro
+    // (the quick cheer, or level done on Name the sentence).
+    final marking = play.marking
+        ? Positioned.fill(
+            child: ReasonsStep(
+              game: game,
+              initial: play.creatures,
+              onDone: ctl.finishMarking,
+            ),
+          )
+        : null;
     if (play.finished) {
       return Scaffold(
         body: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              _TopBar(play: play, onHint: null),
-              Expanded(
-                child: _FinishedLayout(
-                  play: play,
-                  ctl: ctl,
-                  profileId: roundKey.profileId,
-                ),
+              Column(
+                children: [
+                  _TopBar(play: play, onHint: null, onUndo: null),
+                  Expanded(
+                    child: _FinishedLayout(
+                      play: play,
+                      ctl: ctl,
+                      profileId: roundKey.profileId,
+                    ),
+                  ),
+                  LevelDoneActions(
+                    game: game,
+                    roundKey: roundKey,
+                    onPlayAgain: ctl.restart,
+                  ),
+                ],
               ),
-              LevelDoneActions(
-                game: game,
-                roundKey: roundKey,
-                onPlayAgain: ctl.restart,
-              ),
+              ?marking,
             ],
           ),
         ),
@@ -61,7 +79,7 @@ class PlayScreen extends ConsumerWidget {
           children: [
             Column(
               children: [
-                _TopBar(play: play, onHint: ctl.showHint),
+                _TopBar(play: play, onHint: ctl.showHint, onUndo: ctl.undo),
                 Expanded(
                   child: _TabletLayout(play: play, ctl: ctl),
                 ),
@@ -76,7 +94,9 @@ class PlayScreen extends ConsumerWidget {
                   child: HintBubble(text: play.hint!, onClose: ctl.dismissHint),
                 ),
               ),
-            if (play.cheerFor != null)
+            if (marking != null)
+              marking
+            else if (play.cheerFor != null)
               Positioned.fill(
                 child: QuickCheer(
                   game: game,
@@ -147,14 +167,26 @@ class _TabletLayout extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (ThesisStrip.showsFor(game)) ...[
+                    if (RecallStrip.showsFor(game)) ...[
                       const SizedBox(height: 12),
-                      ThesisStrip(game: game),
+                      RecallStrip(
+                        game: game,
+                        thesisRow: _reasonsInPlay(game)
+                            ? ThesisWithReasons(
+                                game: game,
+                                creatures: play.creatures,
+                                draggable:
+                                    game.round.reasonFor(game.current) !=
+                                        null &&
+                                    !game.matched.contains(game.current),
+                              )
+                            : null,
+                      ),
                     ],
                     const SizedBox(height: 16),
                     OrderStrip(game: game),
                     const SizedBox(height: 22),
-                    PaperText(game: game),
+                    _PaperWithWell(play: play, ctl: ctl),
                     const SizedBox(height: 22),
                     EmptySlots(game: game, onDrop: ctl.dropOnSlot),
                   ],
@@ -175,6 +207,44 @@ class _TabletLayout extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+bool _reasonsInPlay(GameState g) =>
+    g.round.level.reasons && g.round.essay.reasons.isNotEmpty;
+
+/// The paper's text. In a body paragraph with a reason to match, a well
+/// sits in the first line's indent, by the topic sentence, once that
+/// sentence is placed.
+class _PaperWithWell extends StatelessWidget {
+  const _PaperWithWell({required this.play, required this.ctl});
+
+  final PlayState play;
+  final PlayController ctl;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = play.game;
+    final k = game.round.reasonFor(game.current);
+    if (k == null || game.placed[game.current]!.isEmpty) {
+      return PaperText(game: game);
+    }
+    const fontSize = 24.0;
+    return Stack(
+      children: [
+        PaperText(game: game, fontSize: fontSize),
+        Positioned(
+          left: 0,
+          top: (fontSize * 1.9 - 40) / 2,
+          child: ReasonWell(
+            creature: game.matched.contains(game.current)
+                ? play.creatures[k]
+                : null,
+            onDrop: ctl.dropCreature,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -251,12 +321,17 @@ class _Sheet extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.play, required this.onHint});
+  const _TopBar({
+    required this.play,
+    required this.onHint,
+    required this.onUndo,
+  });
 
   final PlayState play;
 
-  /// Null once the level is done: no Hint button.
+  /// Null once the level is done: no Hint or Undo button.
   final VoidCallback? onHint;
+  final VoidCallback? onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -328,8 +403,17 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-          if (onHint != null) ...[
+          if (onUndo != null) ...[
             const SizedBox(width: 16),
+            OutlinedButton.icon(
+              key: const ValueKey('undo'),
+              onPressed: play.canUndo ? onUndo : null,
+              icon: const Icon(Icons.undo_rounded),
+              label: const Text('Undo'),
+            ),
+          ],
+          if (onHint != null) ...[
+            const SizedBox(width: 8),
             OutlinedButton.icon(
               key: const ValueKey('hint'),
               onPressed: onHint,

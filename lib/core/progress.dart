@@ -32,12 +32,42 @@ class Profile {
 
 const List<String> kAvatars = ['🦊', '🐢', '🦉', '🐙', '🦄', '🐝', '🐸', '🐼'];
 
-/// Best stars per essay × level for one child.
+/// Creatures a child can give the thesis's reasons. Not the avatars, so a
+/// reason's creature is never mistaken for a child.
+const List<String> kCreatures = [
+  '🐞',
+  '🐳',
+  '🦋',
+  '🐌',
+  '🦔',
+  '🦖',
+  '🐧',
+  '🐠',
+];
+
+/// Best stars per essay × level for one child, and the creatures they gave
+/// each essay's reasons.
 class Progress {
-  const Progress([this.stars = const {}]);
+  const Progress([this.stars = const {}, this.creatures = const {}]);
 
   /// essay id -> level number -> best stars (1–3).
   final Map<String, Map<int, int>> stars;
+
+  /// essay id -> one creature per reason, in reason order.
+  final Map<String, List<String>> creatures;
+
+  /// This child's creatures for [essayId]'s [count] reasons; the first
+  /// creatures until they have chosen.
+  List<String> creaturesFor(String essayId, int count) {
+    final mine = creatures[essayId];
+    return [
+      for (var k = 0; k < count; k++)
+        mine != null && k < mine.length ? mine[k] : kCreatures[k],
+    ];
+  }
+
+  Progress withCreatures(String essayId, List<String> chosen) =>
+      Progress(stars, {...creatures, essayId: List.unmodifiable(chosen)});
 
   int? starsFor(String essayId, int level) => stars[essayId]?[level];
 
@@ -54,7 +84,7 @@ class Progress {
     return Progress({
       ...stars,
       essayId: {...?stars[essayId], level: newStars},
-    });
+    }, creatures);
   }
 
   /// Version 2 added Level 4, Conclusion (2026-12-18). Older files'
@@ -64,13 +94,19 @@ class Progress {
   factory Progress.fromJson(Map<String, Object?> j) {
     final old = ((j['version'] as int?) ?? 1) < 2;
     int moved(int l) => old && l >= 4 ? l + 1 : l;
-    return Progress({
-      for (final e in (j['stars'] as Map? ?? const {}).entries)
-        e.key as String: {
-          for (final l in (e.value as Map).entries)
-            moved(int.parse(l.key as String)): l.value as int,
-        },
-    });
+    return Progress(
+      {
+        for (final e in (j['stars'] as Map? ?? const {}).entries)
+          e.key as String: {
+            for (final l in (e.value as Map).entries)
+              moved(int.parse(l.key as String)): l.value as int,
+          },
+      },
+      {
+        for (final e in (j['creatures'] as Map? ?? const {}).entries)
+          e.key as String: (e.value as List).cast<String>(),
+      },
+    );
   }
 
   Map<String, Object?> toJson() => {
@@ -79,5 +115,6 @@ class Progress {
       for (final e in stars.entries)
         e.key: {for (final l in e.value.entries) '${l.key}': l.value},
     },
+    if (creatures.isNotEmpty) 'creatures': creatures,
   };
 }

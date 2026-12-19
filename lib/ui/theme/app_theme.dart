@@ -26,6 +26,10 @@ abstract final class Neutral {
   static const shadow = Color(0x1F1F2328);
   static const scrim = Color(0x661F2328);
   static const devChrome = Color(0xFF303030);
+
+  /// The highlighter for marking the thesis's reasons. Grey, because color
+  /// means sentence type (DESIGN.md §2).
+  static const mark = Color(0xFFD9D2C2);
 }
 
 const String kHeadingFont = 'Fredoka';

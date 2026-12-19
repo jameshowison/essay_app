@@ -3,6 +3,10 @@
   "templateId": "poster",
   "title": "Why Libraries Matter",
   "personal": false,
+  "reasons": [
+    "they give everyone free knowledge",
+    "a safe place to learn"
+  ],
   "paragraphs": [
     [
       {

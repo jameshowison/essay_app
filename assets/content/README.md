@@ -50,6 +50,9 @@ should match the id. Then fill in one sentence per slot:
   bold on Level 3.
 - `hint` is optional. It replaces the default hint shown after a wrong drop.
 - `personal: true` marks an "about me" essay.
+- `reasons`: the thesis's reasons, word for word and in the order the
+  thesis gives them, one per body paragraph (reason 1 is what Body 1 backs
+  up). The child marks them and matches each to its body paragraph.
 - Optional, kept for later and not shown yet: `readingLevel` (`starter`
   age 10, `core` 11, `stretch` 12, `advanced` 12+), `ageTarget`, and
   `prompt` / `promptSource` (the writing prompt the essay answers).

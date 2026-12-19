@@ -28,15 +28,21 @@ class OrderStrip extends StatelessWidget {
       children: [
         for (final (s, typeId) in spec.slots.indexed) ...[
           if (s > 0)
-            const Icon(
+            // An ordered repeat's arrow is dark: this order matters.
+            Icon(
               Icons.arrow_forward_rounded,
-              size: 20,
-              color: Neutral.faint,
+              size: spec.followsInOrder(s) ? 24 : 20,
+              color: spec.followsInOrder(s) ? Neutral.ink : Neutral.faint,
             ),
           _pill(
             shade: colors[typeId],
             // Named in every level, to re-teach the types (owner, 2026-12-18).
-            label: !nameOnlyNext || s == filled ? t.type(typeId).name : null,
+            label: !nameOnlyNext || s == filled
+                ? [
+                    t.type(typeId).name,
+                    if (spec.orderNumber(s) case final n?) '$n',
+                  ].join(' ')
+                : null,
             placed: s < filled,
             next: s == filled,
           ),

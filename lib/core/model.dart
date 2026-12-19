@@ -60,7 +60,13 @@ class ParagraphSpec {
     this.orderReason,
     this.spotlight,
     this.spotlightWhy,
+    this.recall = const [],
   });
+
+  /// Sentence types from earlier paragraphs to pin above this one, in the
+  /// order given: the thesis above a body paragraph; the hook and thesis
+  /// above the conclusion, whose closing and restatement echo them.
+  final List<String> recall;
 
   final String id;
   final String name;
@@ -89,6 +95,7 @@ class ParagraphSpec {
     orderReason: j['orderReason'] as String?,
     spotlight: (j['spotlight'] as Map?)?['type'] as String?,
     spotlightWhy: (j['spotlight'] as Map?)?['why'] as String?,
+    recall: ((j['recall'] as List?) ?? const []).cast<String>(),
   );
 
   Map<String, Object?> toJson() => {
@@ -100,7 +107,23 @@ class ParagraphSpec {
     if (orderReason != null) 'orderReason': orderReason,
     if (spotlight != null)
       'spotlight': {'type': spotlight, 'why': ?spotlightWhy},
+    if (recall.isNotEmpty) 'recall': recall,
   };
+
+  /// For a repeated type in an ordered paragraph: which one slot [s] is
+  /// (1, 2, …), so boxes read "Background 1", "Background 2". Null when the
+  /// type isn't repeated or order doesn't matter.
+  int? orderNumber(int s) {
+    if (!orderMatters) return null;
+    final type = slots[s];
+    if (slots.where((x) => x == type).length < 2) return null;
+    return slots.take(s + 1).where((x) => x == type).length;
+  }
+
+  /// Whether slot [s] follows a slot of the same type in an ordered
+  /// paragraph (draw a "then" arrow before it).
+  bool followsInOrder(int s) =>
+      s > 0 && orderNumber(s) != null && slots[s - 1] == slots[s];
 
   /// The slot holding the spotlight sentence, if any.
   int? get spotlightSlot {
@@ -127,6 +150,16 @@ class EssayTemplate {
   final List<ParagraphSpec> paragraphs;
 
   SentenceType type(String id) => types.firstWhere((t) => t.id == id);
+
+  /// Where paragraph [p] recalls [typeId] from: the nearest earlier
+  /// paragraph with that type, and its slot.
+  ({int paragraph, int slot})? recallSpot(int p, String typeId) {
+    for (var q = p - 1; q >= 0; q--) {
+      final s = paragraphs[q].slots.indexOf(typeId);
+      if (s >= 0) return (paragraph: q, slot: s);
+    }
+    return null;
+  }
 
   /// Where the thesis sits: the intro paragraph's spotlight. Pinned above
   /// the body paragraphs and the conclusion (owner, 2026-12-18).
@@ -204,7 +237,13 @@ class Essay {
     required this.title,
     required this.paragraphs,
     this.personal = false,
+    this.reasons = const [],
   });
+
+  /// The thesis's reasons, word for word and in order: reason k is what
+  /// body paragraph k backs up. A child marks them in the thesis and gives
+  /// each a creature (owner, 2026-12-18).
+  final List<String> reasons;
 
   final String id;
   final String templateId;
@@ -221,6 +260,7 @@ class Essay {
     templateId: j['templateId'] as String,
     title: j['title'] as String,
     personal: (j['personal'] as bool?) ?? false,
+    reasons: ((j['reasons'] as List?) ?? const []).cast<String>(),
     paragraphs: [
       for (final p in j['paragraphs'] as List)
         [
@@ -235,6 +275,7 @@ class Essay {
     'templateId': templateId,
     'title': title,
     if (personal) 'personal': true,
+    if (reasons.isNotEmpty) 'reasons': reasons,
     'paragraphs': [
       for (final p in paragraphs) [for (final s in p) s.toJson()],
     ],

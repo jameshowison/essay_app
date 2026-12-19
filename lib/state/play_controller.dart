@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/game.dart';
 import '../core/levels.dart';
+import '../core/progress.dart';
 import '../feedback/activity_log.dart';
 import 'providers.dart';
 
@@ -22,9 +23,25 @@ class PlayState {
     this.focusedCardId,
     this.cheerFor,
     this.finished = false,
+    this.history = const [],
+    this.marking = false,
+    this.creatures = const [],
   });
 
+  /// The intro (with the thesis) is done: the child marks the thesis's
+  /// reasons and picks a creature for each, before the cheer.
+  final bool marking;
+
+  /// One creature per reason, in reason order.
+  final List<String> creatures;
+
   final GameState game;
+
+  /// Game states before each right drop or binning, newest last: Undo
+  /// (owner's iPad note, 2026-12-18) pops one.
+  final List<GameState> history;
+
+  bool get canUndo => history.isNotEmpty && !finished;
 
   /// The hint bubble's text, after a wrong drop or the Hint button.
   final String? hint;
@@ -54,6 +71,9 @@ class PlayState {
     String? Function()? focusedCardId,
     int? Function()? cheerFor,
     bool? finished,
+    List<GameState>? history,
+    bool? marking,
+    List<String>? creatures,
   }) => PlayState(
     game: game ?? this.game,
     hint: hint != null ? hint() : this.hint,
@@ -65,6 +85,9 @@ class PlayState {
     focusedCardId: focusedCardId != null ? focusedCardId() : this.focusedCardId,
     cheerFor: cheerFor != null ? cheerFor() : this.cheerFor,
     finished: finished ?? this.finished,
+    history: history ?? this.history,
+    marking: marking ?? this.marking,
+    creatures: creatures ?? this.creatures,
   );
 }
 
@@ -86,7 +109,13 @@ class PlayController extends Notifier<PlayState> {
     activityLog.add(
       'started level ${key.level} (${round.level.name}) on "${essay.title}"',
     );
-    return PlayState(game: round.start());
+    final progress = ref.read(progressProvider(key.profileId)).value;
+    return PlayState(
+      game: round.start(),
+      creatures:
+          progress?.creaturesFor(essay.id, essay.reasons.length) ??
+          kCreatures.take(essay.reasons.length).toList(),
+    );
   }
 
   void startDrag(String cardId) => state = state.copyWith(
@@ -125,9 +154,19 @@ class PlayController extends Notifier<PlayState> {
       );
       return;
     }
+    _accept(r);
+  }
+
+  /// A right drop (a card, a binning or a reason's creature).
+  void _accept(DropResult r) {
+    final cur = r.state.current;
+    final waitsForReason =
+        r.state.nextSlot(cur) == null && r.state.needsReason(cur);
     state = state.copyWith(
       game: r.state,
-      hint: () => null,
+      history: [...state.history, state.game],
+      hint: () => waitsForReason ? GameState.reasonHint : null,
+      marking: r.paragraphDone && r.state.round.marksReasonsAfter(cur),
       bouncedCardId: () => null,
       draggingCardId: () => null,
       focusedCardId: () => null,
@@ -140,6 +179,54 @@ class PlayController extends Notifier<PlayState> {
       activityLog.add('level done, $stars stars');
       _recordStars();
     }
+  }
+
+  /// Drop reason [k]'s creature in the current body paragraph's well.
+  void dropCreature(int k) {
+    final g = state.game;
+    final r = g.matchReason(k);
+    activityLog.add(
+      'dropped reason ${k + 1}\'s creature on ${g.currentSpec.name}: '
+      '${r.ok ? 'right' : 'wrong, hint "${r.hint}"'}',
+    );
+    if (!r.ok) {
+      state = state.copyWith(game: r.state, hint: () => r.hint);
+      return;
+    }
+    _accept(r);
+  }
+
+  /// The child marked every reason and chose [chosen] creatures for them.
+  void finishMarking(List<String> chosen) {
+    activityLog.add('marked the reasons: ${chosen.join(' ')}');
+    state = state.copyWith(marking: false, creatures: chosen);
+    ref
+        .read(progressProvider(key.profileId).notifier)
+        .setCreatures(key.essayId, chosen);
+  }
+
+  /// Takes back the last right drop or binning: the sentence goes back to
+  /// the pile, and the paragraph it was in becomes current again.
+  void undo() {
+    if (!state.canUndo) return;
+    final prev = state.history.last;
+    final card = _lastMoved(prev, state.game);
+    activityLog.add('tapped Undo${card == null ? '' : ' ($card back)'}');
+    state = state.copyWith(
+      game: prev.withWrongDrops(state.game.wrongDrops),
+      history: state.history.sublist(0, state.history.length - 1),
+      cheerFor: () => null,
+      hint: () => null,
+      bouncedCardId: () => null,
+      marking: false,
+    );
+  }
+
+  String? _lastMoved(GameState before, GameState after) {
+    for (final c in before.remaining) {
+      if (!after.remaining.contains(c)) return c.id;
+    }
+    return null;
   }
 
   /// Play the same round again from the start.

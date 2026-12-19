@@ -2,6 +2,7 @@ import 'package:essay_app/core/game.dart';
 import 'package:essay_app/core/levels.dart';
 import 'package:essay_app/core/model.dart';
 import 'package:essay_app/core/progress.dart';
+import 'package:essay_app/core/reasons.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
@@ -223,5 +224,49 @@ void main() {
     expect(old.starsFor('libraries', 6), 1);
     final again = Progress.fromJson(old.toJson());
     expect(again.starsFor('libraries', 5), 3, reason: 'migrates only once');
+  });
+
+  test('a highlighter swipe marks a reason when it mostly covers it', () {
+    const thesis =
+        'Libraries matter because they give everyone free knowledge and a '
+        'safe place to learn.';
+    const reasons = [
+      'they give everyone free knowledge',
+      'a safe place to learn',
+    ];
+    final words = thesisWords(thesis);
+    expect(reasonSpans(thesis, reasons), [(3, 7), (9, 13)]);
+    expect(reasonMarked(thesis, reasons, 3, 7), 0);
+    expect(reasonMarked(thesis, reasons, 4, 8), 0, reason: 'a word off');
+    expect(reasonMarked(thesis, reasons, 13, 9), 1, reason: 'backwards');
+    expect(reasonMarked(thesis, reasons, 0, 2), isNull);
+    expect(reasonMarked(thesis, reasons, 0, words.length - 1), isNull);
+  });
+
+  test('level 3: a body paragraph is done only once its reason matches', () {
+    var g = round(3).start();
+    expect(round(3).reasonFor(1), 0);
+    expect(round(3).reasonFor(2), 1);
+    expect(round(4).reasonFor(3), isNull);
+    expect(round(1).marksReasonsAfter(0), isFalse);
+    expect(round(2).marksReasonsAfter(0), isTrue);
+    g = fillCurrent(g);
+    expect(g.isParagraphDone(1), isFalse);
+    expect(g.nextSlotHint, GameState.reasonHint);
+    final wrong = g.matchReason(1);
+    expect(wrong.ok, isFalse);
+    expect(wrong.hint, contains('Body 2'));
+    final right = wrong.state.matchReason(0);
+    expect(right.ok, isTrue);
+    expect(right.paragraphDone, isTrue);
+  });
+
+  test('creatures are saved per essay and default to the first ones', () {
+    var p = const Progress();
+    expect(p.creaturesFor('libraries', 2), kCreatures.take(2));
+    p = p.withCreatures('libraries', ['🦖', '🐧']);
+    final back = Progress.fromJson(p.record('libraries', 1, 3).toJson());
+    expect(back.creaturesFor('libraries', 2), ['🦖', '🐧']);
+    expect(back.starsFor('libraries', 1), 3);
   });
 }

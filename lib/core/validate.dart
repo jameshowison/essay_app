@@ -3,6 +3,7 @@
 library;
 
 import 'model.dart';
+import 'reasons.dart';
 
 List<String> validateLibrary(ContentLibrary lib) {
   final problems = <String>[];
@@ -64,6 +65,14 @@ List<String> validateTemplate(EssayTemplate t) {
         'isn’t one of its slots.',
       );
     }
+    for (final r in p.recall) {
+      if (t.recallSpot(t.paragraphs.indexOf(p), r) == null) {
+        problems.add(
+          'Template “${t.name}”, ${p.name}: it recalls “$r”, but no earlier '
+          'paragraph has that type.',
+        );
+      }
+    }
     if (p.spotlight != null && (p.spotlightWhy ?? '').trim().isEmpty) {
       problems.add(
         'Template “${t.name}”, ${p.name}: the spotlight needs a “why” line.',
@@ -74,7 +83,7 @@ List<String> validateTemplate(EssayTemplate t) {
 }
 
 List<String> validateEssay(Essay e, EssayTemplate t) {
-  final problems = <String>[];
+  final problems = <String>[...validateReasons(e, t)];
   if (e.paragraphs.length != t.paragraphs.length) {
     problems.add(
       '“${e.title}” has ${e.paragraphs.length} paragraphs; '
