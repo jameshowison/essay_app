@@ -46,6 +46,31 @@ class CreatureBadge extends StatelessWidget {
 
 /// The thesis with its reasons underlined, each led by its creature. In a
 /// body paragraph the creatures can be dragged to the well.
+/// The thesis with a creature by each reason, for the star sentence once
+/// the child has chosen them: they see their creatures in the thesis before
+/// moving on (owner, 2026-12-18). Null when [paragraph] isn't the thesis's,
+/// or the reasons aren't in play.
+Widget? thesisWithCreatures(
+  GameState game,
+  int paragraph,
+  List<String> creatures, {
+  double fontSize = 18,
+}) {
+  final reasons = game.round.essay.reasons;
+  if (!game.round.level.reasons ||
+      reasons.isEmpty ||
+      creatures.length < reasons.length ||
+      game.template.thesisSpot?.paragraph != paragraph) {
+    return null;
+  }
+  return ThesisWithReasons(
+    key: const ValueKey('thesis_with_creatures'),
+    game: game,
+    creatures: creatures,
+    fontSize: fontSize,
+  );
+}
+
 class ThesisWithReasons extends StatelessWidget {
   const ThesisWithReasons({
     super.key,

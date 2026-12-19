@@ -14,7 +14,12 @@ class Spotlight extends StatelessWidget {
     required this.essay,
     required this.paragraph,
     this.fontSize = 18,
+    this.sentence,
   });
+
+  /// Drawn in place of the plain sentence: the thesis with the child's
+  /// creatures by its reasons.
+  final Widget? sentence;
 
   final EssayTemplate template;
   final Essay essay;
@@ -50,12 +55,13 @@ class Spotlight extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 2),
-        RunningParagraph(
-          sentences: [(typeId, sentence)],
-          colors: TypeColors.of(template),
-          fontSize: fontSize,
-          indent: false,
-        ),
+        this.sentence ??
+            RunningParagraph(
+              sentences: [(typeId, sentence)],
+              colors: TypeColors.of(template),
+              fontSize: fontSize,
+              indent: false,
+            ),
         Text(
           spec.spotlightWhy ?? '',
           key: const ValueKey('spotlight_why'),

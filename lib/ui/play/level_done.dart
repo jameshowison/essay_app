@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../widgets/stars.dart';
 import 'play_screen.dart';
 import 'running_paragraph.dart';
+import 'reasons.dart';
 import 'spotlight.dart';
 
 /// Level done happens on the play screen, with the finished paper in view,
@@ -72,11 +73,15 @@ class LevelDonePanel extends StatelessWidget {
     required this.game,
     required this.stars,
     required this.profileId,
+    this.creatures = const [],
   });
 
   final GameState game;
   final int stars;
   final String profileId;
+
+  /// The child's creatures for the thesis's reasons, once chosen.
+  final List<String> creatures;
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +117,12 @@ class LevelDonePanel extends StatelessWidget {
           StarRow(stars: stars, size: 36),
           if (Spotlight.has(t, first)) ...[
             const SizedBox(height: 18),
-            Spotlight(template: t, essay: game.round.essay, paragraph: first),
+            Spotlight(
+              template: t,
+              essay: game.round.essay,
+              paragraph: first,
+              sentence: thesisWithCreatures(game, first, creatures),
+            ),
           ],
         ],
       ),

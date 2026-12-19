@@ -103,6 +103,8 @@ class PlayScreen extends ConsumerWidget {
                   paragraph: play.cheerFor!,
                   morph: morphFor(roundKey.profileId),
                   onContinue: ctl.continueAfterCheer,
+                  // Shown once chosen: hidden behind the marking step.
+                  creatures: play.marking ? const [] : play.creatures,
                 ),
               ),
           ],
@@ -234,6 +236,7 @@ class _Paper extends StatelessWidget {
     final game = play.game;
     final n = game.currentSpec.slots.length;
     final filled = game.filledSlots(game.current);
+    final tooQuick = game.round.level.holdToReveal ? ctl.tooQuick : null;
     final runs = <(bool, Set<int>)>[];
     for (var s = 0; s < n; s++) {
       final f = filled.contains(s);
@@ -247,7 +250,7 @@ class _Paper extends StatelessWidget {
         children: [
           _PaperWithWell(play: play, ctl: ctl),
           const SizedBox(height: 22),
-          EmptySlots(game: game, onDrop: ctl.dropOnSlot),
+          EmptySlots(game: game, onDrop: ctl.dropOnSlot, onTooQuick: tooQuick),
         ],
       );
     }
@@ -258,16 +261,21 @@ class _Paper extends StatelessWidget {
           if (i > 0) const SizedBox(height: 18),
           isText
               ? PaperText(game: game, only: slots, indent: slots.contains(0))
-              : EmptySlots(game: game, onDrop: ctl.dropOnSlot, only: slots),
+              : EmptySlots(
+                  game: game,
+                  onDrop: ctl.dropOnSlot,
+                  onTooQuick: tooQuick,
+                  only: slots,
+                ),
         ],
       ],
     );
   }
 }
 
-/// The paper's text. In a body paragraph with a reason to match, a well
-/// sits in the first line's indent, by the topic sentence, once that
-/// sentence is placed.
+/// The paper's text. In a body paragraph with a reason to match, the well
+/// comes first, with a prompt; once the topic sentence is placed it sits
+/// in the first line's indent.
 class _PaperWithWell extends StatelessWidget {
   const _PaperWithWell({required this.play, required this.ctl});
 
@@ -278,23 +286,35 @@ class _PaperWithWell extends StatelessWidget {
   Widget build(BuildContext context) {
     final game = play.game;
     final k = game.round.reasonFor(game.current);
-    if (k == null || game.placed[game.current]!.isEmpty) {
-      return PaperText(game: game);
+    if (k == null) return PaperText(game: game);
+    final well = ReasonWell(
+      creature: game.matched.contains(game.current) ? play.creatures[k] : null,
+      onDrop: ctl.dropCreature,
+    );
+    if (game.placed[game.current]!.isEmpty) {
+      // The well comes first, where the topic sentence will start.
+      return Row(
+        children: [
+          well,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              game.matched.contains(game.current)
+                  ? 'Now find the topic sentence about that reason.'
+                  : 'Which reason does ${game.currentSpec.name} back up? '
+                        'Drag its creature from the thesis into the circle.',
+              key: const ValueKey('reason_prompt'),
+              style: heading(18, weight: 500),
+            ),
+          ),
+        ],
+      );
     }
     const fontSize = 24.0;
     return Stack(
       children: [
         PaperText(game: game, fontSize: fontSize),
-        Positioned(
-          left: 0,
-          top: (fontSize * 1.9 - 40) / 2,
-          child: ReasonWell(
-            creature: game.matched.contains(game.current)
-                ? play.creatures[k]
-                : null,
-            onDrop: ctl.dropCreature,
-          ),
-        ),
+        Positioned(left: 0, top: (fontSize * 1.9 - 40) / 2, child: well),
       ],
     );
   }
@@ -347,6 +367,7 @@ class _FinishedLayout extends StatelessWidget {
               game: game,
               stars: ctl.stars,
               profileId: profileId,
+              creatures: play.marking ? const [] : play.creatures,
             ),
           ),
         ],

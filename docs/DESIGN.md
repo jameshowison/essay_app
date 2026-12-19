@@ -99,7 +99,7 @@ hidden drawers**: everything stays on screen, so it feels like the iPad.
 ## 4. Levels (all six apply to every template)
 | # | Name | Cards | Slots / strip | Extra |
 |---|------|-------|---------------|-------|
-| 1 | Color match | colored | colored, named, job line | coach line: match the colors |
+| 1 | Color match | colored | grey until held on: the color fills in over 1.5 s, so the child reads the box first; named, job line | coach line: hold and read, then match the colors |
 | 2 | Name the sentence | white; turns its slot's color when placed correctly | colored, named, job line | |
 | 3 | Body paragraphs | white; transition words **bold** (rest regular) | colored, named, job line | body paragraph(s) |
 | 4 | Conclusion | white; transition words **bold** | colored, named, job line | the conclusion |
@@ -146,12 +146,15 @@ the conclusion, so a child can tie each back to it.
   🐌 🦔 🦖 🐧 🐠; not the avatars). The marks are grey: color means type.
   "Show me" marks the next reason. Creatures are saved per child per essay.
 - In each body paragraph (Levels 3, 5, 6) the creatures sit in the pinned
-  thesis. Once the topic sentence is placed, a **well** appears by it, and
-  the child drags in the creature of the reason this paragraph backs up
-  (reason k ↔ body paragraph k). The paragraph isn't done until it matches.
+  thesis. The paragraph **starts with a well**: the child first drags in
+  the creature of the reason this paragraph backs up (reason k ↔ body
+  paragraph k), so they know which topic sentence to look for. No box
+  glows until it matches; then the well sits by the topic sentence.
   A matched creature turns grey and can't be dragged again, so on Body 2
   the child sees which reason is left. The creature also appears on that
   paragraph's tile in the essay map.
+- Once the creatures are chosen, the cheer's star sentence (the thesis)
+  shows them by their reasons, before the child moves on.
 - Essays list their `reasons` word for word, in thesis order.
 - **Ordered repeats** ("Background 1", "Background 2") are numbered, with a
   "then" arrow between their boxes and a dark arrow between their pills.

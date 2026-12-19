@@ -10,8 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-/// Drags [from] onto [to] with a real pointer, in steps, as a finger would.
-Future<void> dragTo(WidgetTester tester, Finder from, Finder to) async {
+/// Drags [from] onto [to] with a real pointer, in steps, as a finger would,
+/// and holds it there for [hold] (a Level 1 box shows its color only after
+/// a sentence is held on it).
+Future<void> dragTo(
+  WidgetTester tester,
+  Finder from,
+  Finder to, {
+  Duration hold = const Duration(milliseconds: 1600),
+}) async {
   final g = await tester.startGesture(tester.getCenter(from));
   await tester.pump(const Duration(milliseconds: 50));
   final start = tester.getCenter(from);
@@ -19,6 +26,13 @@ Future<void> dragTo(WidgetTester tester, Finder from, Finder to) async {
   for (var i = 1; i <= 10; i++) {
     await g.moveTo(Offset.lerp(start, end, i / 10)!);
     await tester.pump(const Duration(milliseconds: 16));
+  }
+  for (
+    var t = Duration.zero;
+    t < hold;
+    t += const Duration(milliseconds: 100)
+  ) {
+    await tester.pump(const Duration(milliseconds: 100));
   }
   await g.up();
   await settle(tester);
@@ -155,6 +169,26 @@ void main() {
     expect(find.textContaining('Libraries matter because'), findsOneWidget);
     expect(find.byKey(const ValueKey('creature_token_0')), findsOneWidget);
     final k = (profileId: 'kid', essayId: 'libraries', level: 3);
+    // The creature comes first: the well and its prompt, and no box glows
+    // yet, so the child knows which topic sentence to look for.
+    expect(find.byKey(const ValueKey('reason_well')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reason_prompt')), findsOneWidget);
+    expect(c.read(playProvider(k)).game.glowSlot(1), isNull);
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('creature_token_1')),
+      find.byKey(const ValueKey('reason_well')),
+    );
+    expect(find.textContaining('goes with Body 2'), findsOneWidget);
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('creature_token_0')),
+      find.byKey(const ValueKey('reason_well')),
+    );
+    expect(
+      find.text('Now find the topic sentence about that reason.'),
+      findsOne,
+    );
     for (var s = 0; s < 4; s++) {
       await dragTo(
         tester,
@@ -162,23 +196,6 @@ void main() {
         find.byKey(ValueKey('slot_$s')),
       );
     }
-    // All four sentences are in, but the paragraph waits for its reason:
-    // drag reason 1's creature from the thesis into the well.
-    expect(c.read(playProvider(k)).cheerFor, isNull);
-    expect(find.byKey(const ValueKey('reason_well')), findsOneWidget);
-    expect(find.byKey(const ValueKey('hint_text')), findsOneWidget);
-    await dragTo(
-      tester,
-      find.byKey(const ValueKey('creature_token_1')),
-      find.byKey(const ValueKey('reason_well')),
-    );
-    expect(c.read(playProvider(k)).cheerFor, isNull, reason: 'wrong reason');
-    expect(find.textContaining('goes with Body 2'), findsOneWidget);
-    await dragTo(
-      tester,
-      find.byKey(const ValueKey('creature_token_0')),
-      find.byKey(const ValueKey('reason_well')),
-    );
     expect(c.read(playProvider(k)).cheerFor, 1);
     expect(find.byKey(const ValueKey('quick_cheer')), findsOneWidget);
 
@@ -239,6 +256,14 @@ void main() {
     expect(c.read(playProvider(k)).creatures, ['🦋', '🐌']);
     final saved = await c.read(progressProvider('kid').future);
     expect(saved.creaturesFor('libraries', 2), ['🦋', '🐌']);
+    // The cheer's star sentence, the thesis, now wears those creatures.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('quick_cheer')),
+        matching: find.byKey(const ValueKey('thesis_with_creatures')),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(ValueKey('left_out_${later.id}')), findsOneWidget);
     expect(find.text('You didn’t fall for it!'), findsOneWidget);
     expect(find.byKey(const ValueKey('thesis_strip')), findsNothing);
@@ -253,6 +278,29 @@ void main() {
     await unmount(tester);
     await pumpPlay(tester, (profileId: 'k', essayId: 'libraries', level: 5));
     expect(find.byKey(const ValueKey('bin')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('level 1: a box shows its color only once a sentence is held '
+      'on it; letting go sooner places nothing and is no mistake', (
+    tester,
+  ) async {
+    final c = await pumpPlay(tester, key);
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('card_p0s0')),
+      find.byKey(const ValueKey('slot_0')),
+      hold: Duration.zero,
+    );
+    expect(find.text('0 of 3'), findsOneWidget);
+    expect(c.read(playProvider(key)).hint, contains('Hold the sentence'));
+    expect(c.read(playProvider(key)).game.wrongDrops, 0);
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('card_p0s0')),
+      find.byKey(const ValueKey('slot_0')),
+    );
+    expect(find.text('1 of 3'), findsOneWidget);
     await unmount(tester);
   });
 

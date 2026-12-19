@@ -65,11 +65,15 @@ class EssayMap extends StatelessWidget {
             bars: [
               for (final (s, typeId) in spec.slots.indexed)
                 _bar(
-                  shade: colors[typeId],
+                  shade:
+                      game.round.level.holdToReveal &&
+                          !game.filledSlots(p).contains(s)
+                      ? TypeShade.hidden
+                      : colors[typeId],
                   placed:
                       game.round.scope.contains(p) &&
                       game.filledSlots(p).contains(s),
-                  next: p == game.current && game.nextSlot(p) == s,
+                  next: p == game.current && game.glowSlot(p) == s,
                   length: essay.paragraphs[p][s].text.length / longest,
                 ),
             ],

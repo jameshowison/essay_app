@@ -206,9 +206,14 @@ class GameState {
     return n < order.length ? order[n] : null;
   }
 
+  /// The box that glows and takes drops: none in a body paragraph until its
+  /// reason's creature is in the well. Matching first tells the child which
+  /// topic sentence to look for (owner, 2026-12-18).
+  int? glowSlot(int p) => needsReason(p) ? null : nextSlot(p);
+
   /// The slots of [p] that hold a sentence.
   Set<int> filledSlots(int p) =>
-      template.paragraphs[p].order.take(placed[p]!.length).toSet();
+      template.paragraphs[p].order.take(placed[p]?.length ?? 0).toSet();
 
   /// [p]'s placed sentences as (slot, card), in essay (slot) order.
   List<(int, PlayCard)> placedBySlot(int p) {
@@ -271,17 +276,21 @@ class GameState {
 
   /// Hint for the glowing slot (the Hint button).
   String? get nextSlotHint {
+    if (needsReason(current)) return reasonHint;
     final s = nextSlot(current);
-    if (s == null) {
-      return needsReason(current) ? reasonHint : null;
-    }
+    if (s == null) return null;
     final t = template.type(currentSpec.slots[s]);
     return 'Next is the ${t.name}: ${t.job}.';
   }
 
+  static const holdHint =
+      'Hold the sentence on the box and read the box while its color fills '
+      'in. Then let go.';
+
   static const reasonHint =
-      'Which reason from the thesis does this paragraph back up? Drag its '
-      'creature into the circle by the topic sentence.';
+      'First: which reason from the thesis does this paragraph back up? '
+      'Body paragraphs go in the thesis’s order. Drag that reason’s creature '
+      'into the circle.';
 
   /// Drop reason [k]'s creature in the current paragraph's well.
   DropResult matchReason(int k) {
@@ -298,9 +307,9 @@ class GameState {
         _copy(wrongDrops: wrongDrops + 1),
         ok: false,
         hint: other.isEmpty
-            ? 'Not this one. Read the topic sentence again.'
-            : 'That reason goes with ${other.first}. Read the topic sentence '
-                  'again: which reason is it about?',
+            ? 'Not this one. Read the thesis again.'
+            : 'That reason goes with ${other.first}. Body paragraphs back up '
+                  'the reasons in the thesis’s order.',
       );
     }
     return DropResult._(_copy(matched: {...matched, current}), ok: true);
@@ -309,6 +318,10 @@ class GameState {
   /// Drop [cardId] on the current paragraph's glowing slot.
   DropResult dropOnSlot(String cardId) {
     final card = round.card(cardId);
+    if (needsReason(current)) {
+      // Not a mistake: the creature comes first.
+      return DropResult._(this, ok: false, hint: reasonHint);
+    }
     final s = nextSlot(current);
     if (s == null) return DropResult._(this, ok: false);
     final spec = currentSpec;

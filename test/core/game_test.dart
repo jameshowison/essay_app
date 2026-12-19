@@ -97,7 +97,7 @@ void main() {
       'where it belongs', () {
     var g = round(5).start();
     g = fillCurrent(g); // intro
-    g = g.jumpTo(1);
+    g = g.jumpTo(1).matchReason(0).state;
     final r = g.dropOnSlot('p2s0'); // Body 2's topic on Body 1's topic slot
     expect(r.ok, isFalse);
     expect(r.hint, contains('Body 2'));
@@ -250,15 +250,23 @@ void main() {
     expect(round(4).reasonFor(3), isNull);
     expect(round(1).marksReasonsAfter(0), isFalse);
     expect(round(2).marksReasonsAfter(0), isTrue);
-    g = fillCurrent(g);
-    expect(g.isParagraphDone(1), isFalse);
+    // The creature comes first: no box glows, and a sentence dropped now
+    // goes back, with no mistake counted.
+    expect(g.glowSlot(1), isNull);
     expect(g.nextSlotHint, GameState.reasonHint);
+    final early = g.dropOnSlot('p1s0');
+    expect(early.ok, isFalse);
+    expect(early.state.wrongDrops, 0);
     final wrong = g.matchReason(1);
     expect(wrong.ok, isFalse);
     expect(wrong.hint, contains('Body 2'));
     final right = wrong.state.matchReason(0);
     expect(right.ok, isTrue);
-    expect(right.paragraphDone, isTrue);
+    expect(right.paragraphDone, isFalse);
+    g = right.state;
+    expect(g.glowSlot(1), 0);
+    g = fillCurrent(g);
+    expect(g.isParagraphDone(1), isTrue);
   });
 
   test('creatures are saved per essay and default to the first ones', () {

@@ -5,6 +5,7 @@ import '../celebrate/axolotl_sprite.dart';
 import '../theme/app_theme.dart';
 import '../theme/axolotl_colors.dart';
 import 'running_paragraph.dart';
+import 'reasons.dart';
 import 'spotlight.dart';
 
 /// The quick cheer after a paragraph (DESIGN.md §5): the dancing axolotl,
@@ -17,10 +18,14 @@ class QuickCheer extends StatelessWidget {
     required this.paragraph,
     required this.morph,
     required this.onContinue,
+    this.creatures = const [],
   });
 
   final GameState game;
   final int paragraph;
+
+  /// The child's creatures for the thesis's reasons, once chosen.
+  final List<String> creatures;
   final AxolotlMorph morph;
   final VoidCallback onContinue;
 
@@ -77,6 +82,7 @@ class QuickCheer extends StatelessWidget {
                     template: t,
                     essay: game.round.essay,
                     paragraph: paragraph,
+                    sentence: thesisWithCreatures(game, paragraph, creatures),
                   ),
                 ],
                 for (final c in leftOut) ...[

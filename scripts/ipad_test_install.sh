@@ -4,12 +4,22 @@
 #
 #   bash scripts/ipad_test_install.sh ["Hazel iPad"]
 #
-# Stops the dev-ipad simulator run first: they share build/ios/.
+# Builds from a mirror of this working tree (uncommitted changes included)
+# with its own build/, so a dev-ipad simulator run keeps going: the two used
+# to share build/ios/, and the install had to stop the simulator.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEVICE="${1:-Hazel iPad}"
-if [[ -p /tmp/flutter_ctl_essay_app_dev-ipad ]]; then
-  bash scripts/dev_stop.sh --fifo /tmp/flutter_ctl_essay_app_dev-ipad || true
-fi
+MIRROR="${ESSAY_DEVICE_MIRROR:-$HOME/Library/Caches/essay_app-device-build}"
 bash scripts/gen_build_info.sh
-bash scripts/ios_device_install.sh "$DEVICE" --release --dart-define=FEEDBACK=true
+mkdir -p "$MIRROR"
+# --delete drops files removed here; excluded paths (the mirror's own build/,
+# .dart_tool/, Pods) are kept between runs, so later builds are incremental.
+rsync -a --delete \
+  --exclude '/.git/' --exclude '/build/' --exclude '/.dart_tool/' \
+  --exclude '/ios/Pods/' --exclude '/macos/Pods/' \
+  --exclude '/flutter_run*.log' --exclude '/device_install.log' \
+  --exclude '/feedback_inbox/' \
+  ./ "$MIRROR/"
+echo "building in $MIRROR (log: $MIRROR/device_install.log)"
+bash "$MIRROR/scripts/ios_device_install.sh" "$DEVICE" --release --dart-define=FEEDBACK=true
