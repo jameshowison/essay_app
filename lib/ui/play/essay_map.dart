@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/game.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dashed_box.dart';
+import 'reasons.dart';
 
 /// The essay map: one button per paragraph, each a stack of bars, one per
 /// slot (DESIGN.md §3). Finished: solid bars at each sentence's real
@@ -16,11 +17,24 @@ class EssayMap extends StatelessWidget {
     required this.game,
     required this.onJump,
     this.compact = false,
+    this.creatures = const [],
   });
 
   final GameState game;
   final ValueChanged<int> onJump;
   final bool compact;
+
+  /// The child's creatures, one per reason: a body paragraph whose reason
+  /// is matched shows its creature (owner, 2026-12-18).
+  final List<String> creatures;
+
+  String? _creatureFor(int p) {
+    final k = game.round.reasonFor(p);
+    if (k == null || !game.matched.contains(p) || k >= creatures.length) {
+      return null;
+    }
+    return creatures[k];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +60,7 @@ class EssayMap extends StatelessWidget {
             inScope: game.round.scope.contains(p),
             current: p == game.current,
             done: game.round.scope.contains(p) && game.isParagraphDone(p),
+            creature: _creatureFor(p),
             onTap: () => onJump(p),
             bars: [
               for (final (s, typeId) in spec.slots.indexed)
@@ -107,12 +122,14 @@ class _ParagraphButton extends StatelessWidget {
     required this.done,
     required this.onTap,
     required this.bars,
+    this.creature,
   });
 
   final String? name;
   final bool inScope;
   final bool current;
   final bool done;
+  final String? creature;
   final VoidCallback onTap;
   final List<Widget> bars;
 
@@ -143,6 +160,15 @@ class _ParagraphButton extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(child: Text(name!, style: heading(15))),
+                        if (creature != null)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: CreatureBadge(
+                              key: const ValueKey('map_creature'),
+                              creature: creature!,
+                              size: 24,
+                            ),
+                          ),
                         if (done)
                           const Icon(
                             Icons.check_circle,

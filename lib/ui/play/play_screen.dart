@@ -131,7 +131,11 @@ class _TabletLayout extends StatelessWidget {
           SizedBox(
             width: 150,
             child: SingleChildScrollView(
-              child: EssayMap(game: game, onJump: ctl.jumpTo),
+              child: EssayMap(
+                game: game,
+                onJump: ctl.jumpTo,
+                creatures: play.creatures,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -273,7 +277,11 @@ class _FinishedLayout extends StatelessWidget {
           SizedBox(
             width: 150,
             child: SingleChildScrollView(
-              child: EssayMap(game: game, onJump: (_) {}),
+              child: EssayMap(
+                game: game,
+                onJump: (_) {},
+                creatures: play.creatures,
+              ),
             ),
           ),
           const SizedBox(width: 16),

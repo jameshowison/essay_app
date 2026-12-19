@@ -148,7 +148,8 @@ the conclusion, so a child can tie each back to it.
   the child drags in the creature of the reason this paragraph backs up
   (reason k ↔ body paragraph k). The paragraph isn't done until it matches.
   A matched creature turns grey and can't be dragged again, so on Body 2
-  the child sees which reason is left.
+  the child sees which reason is left. The creature also appears on that
+  paragraph's tile in the essay map.
 - Essays list their `reasons` word for word, in thesis order.
 - **Ordered repeats** ("Background 1", "Background 2") are numbered, with a
   "then" arrow between their boxes and a dark arrow between their pills.

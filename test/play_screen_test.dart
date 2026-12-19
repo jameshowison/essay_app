@@ -172,6 +172,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('cheer_continue')));
     await settle(tester);
     expect(find.byKey(const ValueKey('creature_used_0')), findsOneWidget);
+    // …and sits on Body 1's tile in the essay map.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('map_body1')),
+        matching: find.byKey(const ValueKey('map_creature')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('map_creature')), findsOneWidget);
     expect(find.byKey(const ValueKey('creature_token_0')), findsNothing);
     expect(find.byKey(const ValueKey('creature_token_1')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('back')));
