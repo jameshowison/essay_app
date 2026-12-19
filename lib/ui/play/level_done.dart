@@ -51,8 +51,8 @@ class FinishedPaper extends StatelessWidget {
         for (final p in game.round.scope) ...[
           RunningParagraph(
             sentences: [
-              for (final (s, id) in game.placed[p]!.indexed)
-                (t.paragraphs[p].slots[s], game.round.card(id).sentence),
+              for (final (s, card) in game.placedBySlot(p))
+                (t.paragraphs[p].slots[s], card.sentence),
             ],
             colors: colors,
             fontSize: 22,
@@ -140,7 +140,7 @@ class LevelDoneActions extends ConsumerWidget {
     final readText = [
       for (final p in game.round.scope)
         [
-          for (final id in game.placed[p]!) game.round.card(id).sentence.text,
+          for (final (_, card) in game.placedBySlot(p)) card.sentence.text,
         ].join(' '),
     ].join('\n\n');
     return Container(

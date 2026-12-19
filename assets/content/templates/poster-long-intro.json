@@ -143,7 +143,13 @@
       "recall": [
         "hook",
         "thesis"
-      ]
+      ],
+      "fillOrder": [
+        2,
+        0,
+        1
+      ],
+      "fillOrderHint": "Find the closing thought first: it echoes your hook. Then the restated thesis."
     }
   ]
 }

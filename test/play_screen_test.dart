@@ -116,6 +116,24 @@ void main() {
     expect(progress.starsFor('libraries', 1), 2);
     expect(progress.isUnlocked('libraries', 2), isTrue);
 
+    // Undo works from level done too: the last sentence goes back to the
+    // pile, and the stars already earned stay.
+    await tester.tap(find.byKey(const ValueKey('undo')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('finished_paper')), findsNothing);
+    expect(find.text('2 of 3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('card_p0s2')), findsOneWidget);
+    expect(
+      (await c.read(progressProvider('kid').future)).starsFor('libraries', 1),
+      2,
+    );
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('card_p0s2')),
+      find.byKey(const ValueKey('slot_2')),
+    );
+    expect(find.byKey(const ValueKey('finished_paper')), findsOneWidget);
+
     // Play again starts the same round over.
     await tester.tap(find.byKey(const ValueKey('play_again')));
     await settle(tester);
@@ -284,6 +302,48 @@ void main() {
     await pumpPlay(tester, (profileId: 'kid', essayId: 'libraries', level: 4));
     expect(find.byKey(const ValueKey('recall_hook')), findsOneWidget);
     expect(find.byKey(const ValueKey('recall_thesis')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the conclusion fills the closing thought first, then the '
+      'restated thesis', (tester) async {
+    const k4 = (profileId: 'kid', essayId: 'libraries', level: 4);
+    final c = await pumpPlay(tester, k4);
+    expect(find.textContaining('Find the closing thought first'), findsOne);
+    expect(c.read(playProvider(k4)).game.nextSlot(3), 2);
+    // The restated thesis is not wanted yet: it bounces.
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('card_p3s0')),
+      find.byKey(const ValueKey('slot_2')),
+    );
+    expect(c.read(playProvider(k4)).bouncedCardId, 'p3s0');
+    // With the closing placed, the paper reads in essay order: the boxes
+    // for sentences 1 and 2 come before it.
+    await dragTo(
+      tester,
+      find.byKey(const ValueKey('card_p3s2')),
+      find.byKey(const ValueKey('slot_2')),
+    );
+    final closing = find.byKey(const ValueKey('paper_text_2'));
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('slot_0'))).dy,
+      lessThan(tester.getTopLeft(closing.first).dy),
+    );
+    for (final s in [0, 1]) {
+      await dragTo(
+        tester,
+        find.byKey(ValueKey('card_p3s$s')),
+        find.byKey(ValueKey('slot_$s')),
+      );
+    }
+    final game = c.read(playProvider(k4)).game;
+    expect(c.read(playProvider(k4)).finished, isTrue);
+    // The finished paragraph reads in essay order.
+    expect(
+      [for (final (_, card) in game.placedBySlot(3)) card.id],
+      ['p3s0', 'p3s1', 'p3s2'],
+    );
     await unmount(tester);
   });
 }

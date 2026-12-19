@@ -199,9 +199,23 @@ class GameState {
   int get placedCount => placed.values.fold(0, (n, l) => n + l.length);
 
   /// Index of the next empty slot in [p], or null when it is full.
+  /// Slots fill in the paragraph's fill order (usually left to right).
   int? nextSlot(int p) {
     final n = placed[p]!.length;
-    return n < template.paragraphs[p].slots.length ? n : null;
+    final order = template.paragraphs[p].order;
+    return n < order.length ? order[n] : null;
+  }
+
+  /// The slots of [p] that hold a sentence.
+  Set<int> filledSlots(int p) =>
+      template.paragraphs[p].order.take(placed[p]!.length).toSet();
+
+  /// [p]'s placed sentences as (slot, card), in essay (slot) order.
+  List<(int, PlayCard)> placedBySlot(int p) {
+    final order = template.paragraphs[p].order;
+    return [
+      for (final (i, id) in placed[p]!.indexed) (order[i], round.card(id)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
   }
 
   bool _isPlaced(String id) => placed.values.any((l) => l.contains(id));

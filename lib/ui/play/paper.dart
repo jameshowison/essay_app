@@ -9,22 +9,36 @@ import 'running_paragraph.dart';
 /// then the empty slots as uniform dashed rectangles. The next one glows
 /// and is the only drop target (DESIGN.md §3).
 class PaperText extends StatelessWidget {
-  const PaperText({super.key, required this.game, this.fontSize = 24});
+  const PaperText({
+    super.key,
+    required this.game,
+    this.fontSize = 24,
+    this.only,
+    this.indent = true,
+  });
 
   final GameState game;
   final double fontSize;
+
+  /// Just these slots' sentences (one run of a paragraph filled out of
+  /// order); all placed ones when null.
+  final Set<int>? only;
+  final bool indent;
 
   @override
   Widget build(BuildContext context) {
     final p = game.current;
     final spec = game.currentSpec;
     return RunningParagraph(
-      textKey: const ValueKey('paper_text'),
+      textKey: ValueKey(
+        only == null ? 'paper_text' : 'paper_text_${only!.first}',
+      ),
       colors: TypeColors.of(game.template),
       fontSize: fontSize,
+      indent: indent,
       sentences: [
-        for (final (s, id) in game.placed[p]!.indexed)
-          (spec.slots[s], game.round.card(id).sentence),
+        for (final (s, card) in game.placedBySlot(p))
+          if (only == null || only!.contains(s)) (spec.slots[s], card.sentence),
       ],
     );
   }
@@ -37,7 +51,12 @@ class EmptySlots extends StatelessWidget {
     required this.onDrop,
     this.slotSize = const Size(230, 64),
     this.named = true,
+    this.only,
   });
+
+  /// Just these empty slots (one run of a paragraph filled out of order);
+  /// every empty one when null.
+  final Set<int>? only;
 
   final GameState game;
   final ValueChanged<String> onDrop;
@@ -54,6 +73,14 @@ class EmptySlots extends StatelessWidget {
     final spec = game.currentSpec;
     final next = game.nextSlot(game.current);
     if (next == null) return const SizedBox.shrink();
+    // Every empty box, in essay order; the next one to fill glows. That's
+    // not always the leftmost (the conclusion fills its closing first).
+    final filled = game.filledSlots(game.current);
+    final empty = [
+      for (var s = 0; s < spec.slots.length; s++)
+        if (!filled.contains(s) && (only == null || only!.contains(s))) s,
+    ];
+    if (empty.isEmpty) return const SizedBox.shrink();
     String name(int s) {
       final n = spec.orderNumber(s);
       final base = t.type(spec.slots[s]).name;
@@ -65,10 +92,10 @@ class EmptySlots extends StatelessWidget {
       runSpacing: 16,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (var s = next; s < spec.slots.length; s++) ...[
+        for (final s in empty) ...[
           // Ordered repeats ("Background 1", then "Background 2") get an
           // arrow between their boxes (owner, 2026-12-18).
-          if (s > next && spec.followsInOrder(s))
+          if (empty.contains(s - 1) && spec.followsInOrder(s))
             Row(
               key: ValueKey('then_$s'),
               mainAxisSize: MainAxisSize.min,

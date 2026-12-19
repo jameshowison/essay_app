@@ -65,6 +65,16 @@ List<String> validateTemplate(EssayTemplate t) {
         'isn’t one of its slots.',
       );
     }
+    final fo = p.fillOrder;
+    if (fo != null &&
+        (fo.length != p.slots.length ||
+            fo.toSet().length != fo.length ||
+            fo.any((i) => i < 0 || i >= p.slots.length))) {
+      problems.add(
+        'Template “${t.name}”, ${p.name}: the fill order must list each '
+        'slot once.',
+      );
+    }
     for (final r in p.recall) {
       if (t.recallSpot(t.paragraphs.indexOf(p), r) == null) {
         problems.add(

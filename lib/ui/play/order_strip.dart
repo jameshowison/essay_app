@@ -20,7 +20,8 @@ class OrderStrip extends StatelessWidget {
     final t = game.template;
     final colors = TypeColors.of(t);
     final spec = game.currentSpec;
-    final filled = game.placed[game.current]!.length;
+    final filled = game.filledSlots(game.current);
+    final next = game.nextSlot(game.current);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
@@ -37,14 +38,14 @@ class OrderStrip extends StatelessWidget {
           _pill(
             shade: colors[typeId],
             // Named in every level, to re-teach the types (owner, 2026-12-18).
-            label: !nameOnlyNext || s == filled
+            label: !nameOnlyNext || s == next
                 ? [
                     t.type(typeId).name,
                     if (spec.orderNumber(s) case final n?) '$n',
                   ].join(' ')
                 : null,
-            placed: s < filled,
-            next: s == filled,
+            placed: filled.contains(s),
+            next: s == next,
           ),
         ],
       ],

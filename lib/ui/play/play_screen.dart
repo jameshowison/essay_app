@@ -52,7 +52,7 @@ class PlayScreen extends ConsumerWidget {
             children: [
               Column(
                 children: [
-                  _TopBar(play: play, onHint: null, onUndo: null),
+                  _TopBar(play: play, onHint: null, onUndo: ctl.undo),
                   Expanded(
                     child: _FinishedLayout(
                       play: play,
@@ -162,7 +162,11 @@ class _TabletLayout extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            game.round.level.coachLine(game.round.essay),
+                            game
+                                    .template
+                                    .paragraphs[game.current]
+                                    .fillOrderHint ??
+                                game.round.level.coachLine(game.round.essay),
                             style: const TextStyle(
                               fontSize: 17,
                               color: Neutral.body,
@@ -190,9 +194,7 @@ class _TabletLayout extends StatelessWidget {
                     const SizedBox(height: 16),
                     OrderStrip(game: game),
                     const SizedBox(height: 22),
-                    _PaperWithWell(play: play, ctl: ctl),
-                    const SizedBox(height: 22),
-                    EmptySlots(game: game, onDrop: ctl.dropOnSlot),
+                    _Paper(play: play, ctl: ctl),
                   ],
                 ),
               ),
@@ -217,6 +219,51 @@ class _TabletLayout extends StatelessWidget {
 
 bool _reasonsInPlay(GameState g) =>
     g.round.level.reasons && g.round.essay.reasons.isNotEmpty;
+
+/// The paper: placed sentences run together, and the empty boxes follow.
+/// A paragraph filled out of order (the conclusion) alternates runs of
+/// text and runs of boxes, so it always reads in essay order.
+class _Paper extends StatelessWidget {
+  const _Paper({required this.play, required this.ctl});
+
+  final PlayState play;
+  final PlayController ctl;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = play.game;
+    final n = game.currentSpec.slots.length;
+    final filled = game.filledSlots(game.current);
+    final runs = <(bool, Set<int>)>[];
+    for (var s = 0; s < n; s++) {
+      final f = filled.contains(s);
+      if (runs.isEmpty || runs.last.$1 != f) runs.add((f, {}));
+      runs.last.$2.add(s);
+    }
+    if (runs.length <= 2 && (runs.first.$1 || filled.isEmpty)) {
+      // In order: the text (with its reason well), then the boxes.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _PaperWithWell(play: play, ctl: ctl),
+          const SizedBox(height: 22),
+          EmptySlots(game: game, onDrop: ctl.dropOnSlot),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, (isText, slots)) in runs.indexed) ...[
+          if (i > 0) const SizedBox(height: 18),
+          isText
+              ? PaperText(game: game, only: slots, indent: slots.contains(0))
+              : EmptySlots(game: game, onDrop: ctl.dropOnSlot, only: slots),
+        ],
+      ],
+    );
+  }
+}
 
 /// The paper's text. In a body paragraph with a reason to match, a well
 /// sits in the first line's indent, by the topic sentence, once that

@@ -136,7 +136,9 @@ the conclusion, so a child can tie each back to it.
   to be a separate level-done screen.)
 - **Undo** (top bar) takes back the last right drop or binning: the sentence
   returns to the pile, so a grown-up can ask about it again. Mistakes made
-  since still count. (2026-12-18)
+  since still count. It works from level done too: the finished paper goes
+  back to play with the last sentence in the pile; stars already earned
+  stay. (2026-12-18)
 
 ### Reasons and creatures (2026-12-18, owner)
 - At the end of the intro (Levels 2, 5, 6) the child **swipes a highlighter**
@@ -156,7 +158,11 @@ the conclusion, so a child can tie each back to it.
   The two-Background personal intro is ordered: "Tell it in the order it
   happened."
 - The conclusion pins the **hook and the thesis** (in intro order); the
-  closing echoes the hook.
+  closing echoes the hook. The conclusion **fills closing thought first,
+  then restated thesis, then reflection** ("Find the closing thought first:
+  it echoes your hook."), so the child matches the easier echo before the
+  restated thesis. All its boxes show; only the next one glows, and the
+  finished paragraph reads in essay order. (2026-12-18, owner)
 - The pile scrolls with a visible bar; cards lift only on a sideways drag.
 - GIFs: a **curated set stored in the app** (offline, nothing unexpected);
   grown-ups can add their own.
@@ -181,6 +187,8 @@ A **template** defines:
   ones added (e.g. Counterclaim). Color is **auto-assigned** as the next unused
   shade in the type's family, so warm/cool/purple always holds.
 - **Slots per paragraph:** ordered list of types; repeats allowed (two Details).
+  Optionally a **fill order** (which box the child fills first) with a coach
+  line saying why; the poster's conclusion uses one.
 - **Same-type ordering:** per paragraph, repeated types are either
   interchangeable (default) or **order matters**, in which case the grown-up must
   give a reason (shown as the hint).

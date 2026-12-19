@@ -41,7 +41,9 @@ class PlayState {
   /// (owner's iPad note, 2026-12-18) pops one.
   final List<GameState> history;
 
-  bool get canUndo => history.isNotEmpty && !finished;
+  /// Also from level done: undoing there brings the last sentence back to
+  /// the pile; stars already recorded stay (owner, 2026-12-18).
+  bool get canUndo => history.isNotEmpty;
 
   /// The hint bubble's text, after a wrong drop or the Hint button.
   final String? hint;
@@ -219,6 +221,7 @@ class PlayController extends Notifier<PlayState> {
       hint: () => null,
       bouncedCardId: () => null,
       marking: false,
+      finished: false,
     );
   }
 

@@ -52,7 +52,8 @@ disagree, this section wins.
   - Drag and drop: `marionette -i essay swipe --start-x … --end-x …` from
     a card's centre to the glowing slot's centre works as a real drag.
   - Keys: `card_p<paragraph>s<slot>` (a Level 6 distractor is `card_x…`),
-    `slot_<n>` (only the glowing one accepts drops), `bin`, `progress`,
+    `slot_<n>` (every empty box shows; only the glowing one accepts
+    drops, and the conclusion glows `slot_2` first), `bin`, `progress`,
     `paper_title`, `thesis_strip`, `hint_text`, `quick_cheer`,
     `cheer_continue`, `spotlight_<p>`, `left_out_<card>`,
     `finished_paper`, `level_done_title`, `play_again`, `next_level`,

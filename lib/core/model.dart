@@ -61,7 +61,22 @@ class ParagraphSpec {
     this.spotlight,
     this.spotlightWhy,
     this.recall = const [],
+    this.fillOrder,
+    this.fillOrderHint,
   });
+
+  /// The order the boxes fill in, by slot index, when it isn't left to
+  /// right. The conclusion fills its closing thought (which echoes the
+  /// hook) first, then the restated thesis (owner, 2026-12-18). The boxes
+  /// stay in essay order on the page.
+  final List<int>? fillOrder;
+
+  /// Said in the coach line when [fillOrder] is set.
+  final String? fillOrderHint;
+
+  /// Slot indices in fill order.
+  List<int> get order =>
+      fillOrder ?? [for (var i = 0; i < slots.length; i++) i];
 
   /// Sentence types from earlier paragraphs to pin above this one, in the
   /// order given: the thesis above a body paragraph; the hook and thesis
@@ -96,6 +111,8 @@ class ParagraphSpec {
     spotlight: (j['spotlight'] as Map?)?['type'] as String?,
     spotlightWhy: (j['spotlight'] as Map?)?['why'] as String?,
     recall: ((j['recall'] as List?) ?? const []).cast<String>(),
+    fillOrder: (j['fillOrder'] as List?)?.cast<int>(),
+    fillOrderHint: j['fillOrderHint'] as String?,
   );
 
   Map<String, Object?> toJson() => {
@@ -108,6 +125,8 @@ class ParagraphSpec {
     if (spotlight != null)
       'spotlight': {'type': spotlight, 'why': ?spotlightWhy},
     if (recall.isNotEmpty) 'recall': recall,
+    if (fillOrder != null) 'fillOrder': fillOrder,
+    if (fillOrderHint != null) 'fillOrderHint': fillOrderHint,
   };
 
   /// For a repeated type in an ordered paragraph: which one slot [s] is
