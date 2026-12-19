@@ -163,8 +163,19 @@ void main() {
     );
     expect(c.read(playProvider(k)).cheerFor, 1);
     expect(find.byKey(const ValueKey('quick_cheer')), findsOneWidget);
+
     expect(find.byKey(const ValueKey('spotlight_1')), findsOneWidget);
     expect(find.text('Star sentence: Topic sentence'), findsOneWidget);
+
+    // On to Body 2: reason 1's creature is used up, grey and fixed; only
+    // reason 2's can be dragged.
+    await tester.tap(find.byKey(const ValueKey('cheer_continue')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('creature_used_0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('creature_token_0')), findsNothing);
+    expect(find.byKey(const ValueKey('creature_token_1')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('back')));
+    await settle(tester);
     await unmount(tester);
   });
 

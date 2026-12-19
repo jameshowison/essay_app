@@ -64,6 +64,9 @@ class ThesisWithReasons extends StatelessWidget {
   Widget build(BuildContext context) {
     final thesis = thesisText(game);
     final reasons = game.round.essay.reasons;
+    // Reasons already matched to a body paragraph: their creatures go grey
+    // and stay put, so the child sees which one is left (owner, 2026-12-18).
+    final used = {for (final p in game.matched) ?game.round.reasonFor(p)};
     final base = TextStyle(
       fontFamily: kBodyFont,
       fontSize: fontSize,
@@ -81,7 +84,12 @@ class ThesisWithReasons extends StatelessWidget {
           alignment: PlaceholderAlignment.middle,
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: draggable
+            child: used.contains(k)
+                ? _Greyed(
+                    key: ValueKey('creature_used_$k'),
+                    child: CreatureBadge(creature: creatures[k]),
+                  )
+                : draggable
                 ? _DraggableCreature(index: k, creature: creatures[k])
                 : CreatureBadge(creature: creatures[k], size: 30),
           ),
@@ -104,6 +112,26 @@ class ThesisWithReasons extends StatelessWidget {
       key: const ValueKey('thesis_reasons'),
     );
   }
+}
+
+/// A used creature: grey and faded.
+class _Greyed extends StatelessWidget {
+  const _Greyed({super.key, required this.child});
+
+  final Widget child;
+
+  static const _grey = ColorFilter.matrix([
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0,
+    0.2126, 0.7152, 0.0722, 0, 0,
+    0, 0, 0, 1, 0,
+  ]);
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: 0.4,
+    child: ColorFiltered(colorFilter: _grey, child: child),
+  );
 }
 
 class _DraggableCreature extends StatelessWidget {
