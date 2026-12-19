@@ -43,10 +43,10 @@ class LevelSpec {
   /// slot's color once placed.
   final bool coloredCards;
 
-  /// Level 1: the boxes are grey until a sentence is held on the next one;
-  /// its color fills in, and only then does a drop count. Matching colors
-  /// alone would skip reading the box (owner, 2026-12-18).
-  bool get holdToReveal => coloredCards;
+  /// Level 1: a card is white in the pile, and its color fills in slowly
+  /// once picked up. "I've picked it up, where does it go?" makes the child
+  /// read the box labels; the color is a slow hint (owner, 2026-12-18).
+  bool get colorOnPickUp => coloredCards;
 
   /// Levels 3–4: transition words on cards are bold (never a new color).
   final bool boldTips;
@@ -155,8 +155,8 @@ class LevelSpec {
   /// The coach line at the top of the paper.
   String coachLine(Essay essay) => switch (number) {
     1 =>
-      'Hold a sentence on the glowing box and read it. Its color shows. '
-          'Do the colors match?',
+      'Pick up a sentence and read the boxes: where does it go? Its color '
+          'fills in while you hold it.',
     2 => 'The sentences lost their colors. What job does each one do?',
     3 => 'Transition words are clues. Watch the bold words.',
     4 => 'Your conclusion echoes your thesis. Watch the bold words.',

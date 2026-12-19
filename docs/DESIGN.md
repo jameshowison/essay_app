@@ -99,7 +99,7 @@ hidden drawers**: everything stays on screen, so it feels like the iPad.
 ## 4. Levels (all six apply to every template)
 | # | Name | Cards | Slots / strip | Extra |
 |---|------|-------|---------------|-------|
-| 1 | Color match | colored | grey until held on: the color fills in over 1.5 s, so the child reads the box first; named, job line | coach line: hold and read, then match the colors |
+| 1 | Color match | white in the pile; once picked up, its color fills in over 2 s ("I've picked it up, where does it go?" makes the child read the box labels; the color is a slow hint) | colored, named, job line | coach line: pick up, read the boxes |
 | 2 | Name the sentence | white; turns its slot's color when placed correctly | colored, named, job line | |
 | 3 | Body paragraphs | white; transition words **bold** (rest regular) | colored, named, job line | body paragraph(s) |
 | 4 | Conclusion | white; transition words **bold** | colored, named, job line | the conclusion |

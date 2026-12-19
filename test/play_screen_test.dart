@@ -2,6 +2,7 @@ import 'package:essay_app/services/store.dart';
 import 'package:essay_app/services/store_memory.dart';
 import 'package:essay_app/state/play_controller.dart';
 import 'package:essay_app/state/providers.dart';
+import 'package:essay_app/ui/play/pile.dart';
 import 'package:essay_app/ui/play/play_screen.dart';
 import 'package:essay_app/ui/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -11,13 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 /// Drags [from] onto [to] with a real pointer, in steps, as a finger would,
-/// and holds it there for [hold] (a Level 1 box shows its color only after
-/// a sentence is held on it).
+/// and holds it there for [hold].
 Future<void> dragTo(
   WidgetTester tester,
   Finder from,
   Finder to, {
-  Duration hold = const Duration(milliseconds: 1600),
+  Duration hold = Duration.zero,
 }) async {
   final g = await tester.startGesture(tester.getCenter(from));
   await tester.pump(const Duration(milliseconds: 50));
@@ -281,26 +281,30 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('level 1: a box shows its color only once a sentence is held '
-      'on it; letting go sooner places nothing and is no mistake', (
-    tester,
-  ) async {
-    final c = await pumpPlay(tester, key);
-    await dragTo(
-      tester,
-      find.byKey(const ValueKey('card_p0s0')),
-      find.byKey(const ValueKey('slot_0')),
-      hold: Duration.zero,
-    );
-    expect(find.text('0 of 3'), findsOneWidget);
-    expect(c.read(playProvider(key)).hint, contains('Hold the sentence'));
-    expect(c.read(playProvider(key)).game.wrongDrops, 0);
-    await dragTo(
-      tester,
-      find.byKey(const ValueKey('card_p0s0')),
-      find.byKey(const ValueKey('slot_0')),
-    );
-    expect(find.text('1 of 3'), findsOneWidget);
+  testWidgets('level 1: a card is white in the pile and fills with its '
+      'color while carried', (tester) async {
+    await pumpPlay(tester, key);
+    Color fillOf(Finder f) =>
+        ((tester.widget<Container>(
+                  find
+                      .descendant(of: f, matching: find.byType(Container))
+                      .first,
+                )).decoration!
+                as BoxDecoration)
+            .color!;
+    final card = find.byKey(const ValueKey('card_p0s0'));
+    expect(fillOf(card), Neutral.white);
+    final g = await tester.startGesture(tester.getCenter(card));
+    await g.moveBy(const Offset(-80, 0));
+    await tester.pump();
+    await g.moveBy(const Offset(-80, 0));
+    await tester.pump(const Duration(milliseconds: 100));
+    final lifted = find.byWidgetPredicate((w) => w is SentenceCard && w.lifted);
+    expect(tester.widget<SentenceCard>(lifted).color, lessThan(0.2));
+    await tester.pump(const Duration(milliseconds: 2100));
+    expect(tester.widget<SentenceCard>(lifted).color, 1);
+    await g.up();
+    await settle(tester);
     await unmount(tester);
   });
 

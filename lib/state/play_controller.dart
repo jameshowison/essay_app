@@ -141,16 +141,6 @@ class PlayController extends Notifier<PlayState> {
     );
   }
 
-  /// Level 1: let go before the box showed its color. Nothing is placed,
-  /// and it isn't a mistake.
-  void tooQuick(String cardId) {
-    activityLog.add('let go of $cardId before the box showed its color');
-    state = state.copyWith(
-      hint: () => GameState.holdHint,
-      draggingCardId: () => null,
-    );
-  }
-
   void dropOnBin(String cardId) =>
       _apply(state.game.dropOnBin(cardId), cardId, 'the bin');
 

@@ -236,7 +236,6 @@ class _Paper extends StatelessWidget {
     final game = play.game;
     final n = game.currentSpec.slots.length;
     final filled = game.filledSlots(game.current);
-    final tooQuick = game.round.level.holdToReveal ? ctl.tooQuick : null;
     final runs = <(bool, Set<int>)>[];
     for (var s = 0; s < n; s++) {
       final f = filled.contains(s);
@@ -250,7 +249,7 @@ class _Paper extends StatelessWidget {
         children: [
           _PaperWithWell(play: play, ctl: ctl),
           const SizedBox(height: 22),
-          EmptySlots(game: game, onDrop: ctl.dropOnSlot, onTooQuick: tooQuick),
+          EmptySlots(game: game, onDrop: ctl.dropOnSlot),
         ],
       );
     }
@@ -261,12 +260,7 @@ class _Paper extends StatelessWidget {
           if (i > 0) const SizedBox(height: 18),
           isText
               ? PaperText(game: game, only: slots, indent: slots.contains(0))
-              : EmptySlots(
-                  game: game,
-                  onDrop: ctl.dropOnSlot,
-                  onTooQuick: tooQuick,
-                  only: slots,
-                ),
+              : EmptySlots(game: game, onDrop: ctl.dropOnSlot, only: slots),
         ],
       ],
     );

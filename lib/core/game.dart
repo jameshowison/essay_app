@@ -283,10 +283,6 @@ class GameState {
     return 'Next is the ${t.name}: ${t.job}.';
   }
 
-  static const holdHint =
-      'Hold the sentence on the box and read the box while its color fills '
-      'in. Then let go.';
-
   static const reasonHint =
       'First: which reason from the thesis does this paragraph back up? '
       'Body paragraphs go in the thesis’s order. Drag that reason’s creature '

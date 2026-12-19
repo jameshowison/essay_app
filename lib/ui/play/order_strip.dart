@@ -36,9 +36,7 @@ class OrderStrip extends StatelessWidget {
               color: spec.followsInOrder(s) ? Neutral.ink : Neutral.faint,
             ),
           _pill(
-            shade: game.round.level.holdToReveal && !filled.contains(s)
-                ? TypeShade.hidden
-                : colors[typeId],
+            shade: colors[typeId],
             // Named in every level, to re-teach the types (owner, 2026-12-18).
             label: !nameOnlyNext || s == next
                 ? [

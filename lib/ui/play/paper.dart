@@ -52,11 +52,7 @@ class EmptySlots extends StatelessWidget {
     this.slotSize = const Size(230, 64),
     this.named = true,
     this.only,
-    this.onTooQuick,
   });
-
-  /// Level 1's let-go-too-soon; null when the boxes show their colors.
-  final ValueChanged<String>? onTooQuick;
 
   /// Just these empty slots (one run of a paragraph filled out of order);
   /// every empty one when null.
@@ -117,7 +113,6 @@ class EmptySlots extends StatelessWidget {
             isNext: s == game.glowSlot(game.current),
             size: slotSize,
             onDrop: onDrop,
-            onTooQuick: onTooQuick,
           ),
         ],
       ],
@@ -125,10 +120,7 @@ class EmptySlots extends StatelessWidget {
   }
 }
 
-/// How long a sentence is held on a Level 1 box before its color shows.
-const kRevealHold = Duration(milliseconds: 1500);
-
-class _Slot extends StatefulWidget {
+class _Slot extends StatelessWidget {
   const _Slot({
     super.key,
     required this.number,
@@ -138,7 +130,6 @@ class _Slot extends StatefulWidget {
     required this.isNext,
     required this.size,
     required this.onDrop,
-    this.onTooQuick,
   });
 
   final int number;
@@ -149,116 +140,63 @@ class _Slot extends StatefulWidget {
   final Size size;
   final ValueChanged<String> onDrop;
 
-  /// Set on Level 1: the box starts grey and its color fills in while a
-  /// sentence is held on it. Letting go sooner calls this instead of
-  /// [onDrop].
-  final ValueChanged<String>? onTooQuick;
-
-  @override
-  State<_Slot> createState() => _SlotState();
-}
-
-class _SlotState extends State<_Slot> with SingleTickerProviderStateMixin {
-  late final _reveal = AnimationController(
-    vsync: this,
-    duration: kRevealHold,
-    value: widget.onTooQuick == null ? 1 : 0,
-  );
-
-  @override
-  void dispose() {
-    _reveal.dispose();
-    super.dispose();
-  }
-
-  Widget _box(bool hovering) => AnimatedBuilder(
-    animation: _reveal,
-    builder: (context, _) {
-      final shade = TypeShade.lerp(
-        TypeShade.hidden,
-        widget.shade,
-        _reveal.value,
-      );
-      return AnimatedScale(
-        scale: hovering ? 1.05 : 1,
-        duration: const Duration(milliseconds: 120),
-        child: SizedBox.fromSize(
-          size: widget.size,
-          child: DashedBox(
-            color: shade.dark,
-            fill: shade.pale,
-            glow: widget.isNext ? shade.glow : null,
-            strokeWidth: widget.isNext ? 3 : 2.5,
-            dashed: true,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: shade.fill,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '${widget.number}',
-                    style: heading(15, color: shade.onFill),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                if (widget.name != null)
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: widget.name,
-                            style: heading(17, weight: 600),
-                          ),
-                          TextSpan(
-                            text: ' — ${widget.job}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Neutral.body,
-                            ),
-                          ),
-                        ],
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
   @override
   Widget build(BuildContext context) {
-    if (!widget.isNext) return _box(false);
-    final tooQuick = widget.onTooQuick;
+    Widget box(bool hovering) => AnimatedScale(
+      scale: hovering ? 1.05 : 1,
+      duration: const Duration(milliseconds: 120),
+      child: SizedBox.fromSize(
+        size: size,
+        child: DashedBox(
+          color: shade.dark,
+          fill: shade.pale,
+          glow: isNext ? shade.glow : null,
+          strokeWidth: isNext ? 3 : 2.5,
+          dashed: true,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: shade.fill,
+                  shape: BoxShape.circle,
+                ),
+                child: Text('$number', style: heading(15, color: shade.onFill)),
+              ),
+              const SizedBox(width: 10),
+              if (name != null)
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: name, style: heading(17, weight: 600)),
+                        TextSpan(
+                          text: ' — $job',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Neutral.body,
+                          ),
+                        ),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!isNext) return box(false);
     return _KeepInView(
       child: DragTarget<String>(
-        onWillAcceptWithDetails: (_) {
-          if (tooQuick != null) _reveal.forward();
-          return true;
-        },
-        onLeave: (_) {
-          if (tooQuick != null && !_reveal.isCompleted) _reveal.reverse();
-        },
-        onAcceptWithDetails: (d) {
-          if (tooQuick == null || _reveal.isCompleted) {
-            widget.onDrop(d.data);
-          } else {
-            _reveal.reverse();
-            tooQuick(d.data);
-          }
-        },
-        builder: (context, candidates, _) => _box(candidates.isNotEmpty),
+        onWillAcceptWithDetails: (_) => true,
+        onAcceptWithDetails: (d) => onDrop(d.data),
+        builder: (context, candidates, _) => box(candidates.isNotEmpty),
       ),
     );
   }
