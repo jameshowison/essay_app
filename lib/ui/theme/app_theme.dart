@@ -97,6 +97,26 @@ class TypeShade {
       glow = Color(s.glow),
       onFill = Color(s.inkOnFill);
 
+  const TypeShade._raw(this.fill, this.pale, this.dark, this.glow, this.onFill);
+
+  /// A Level 1 box before its sentence is picked up: grey, filling with its
+  /// color while the sentence is carried.
+  static const hidden = TypeShade._raw(
+    Neutral.greyed,
+    Neutral.chip,
+    Neutral.faint,
+    Neutral.mark,
+    Neutral.ink,
+  );
+
+  static TypeShade lerp(TypeShade a, TypeShade b, double t) => TypeShade._raw(
+    Color.lerp(a.fill, b.fill, t)!,
+    Color.lerp(a.pale, b.pale, t)!,
+    Color.lerp(a.dark, b.dark, t)!,
+    Color.lerp(a.glow, b.glow, t)!,
+    Color.lerp(a.onFill, b.onFill, t)!,
+  );
+
   final Color fill;
   final Color pale;
   final Color dark;

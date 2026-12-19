@@ -249,7 +249,11 @@ class _Paper extends StatelessWidget {
         children: [
           _PaperWithWell(play: play, ctl: ctl),
           const SizedBox(height: 22),
-          EmptySlots(game: game, onDrop: ctl.dropOnSlot),
+          EmptySlots(
+            game: game,
+            onDrop: ctl.dropOnSlot,
+            carrying: play.draggingCardId,
+          ),
         ],
       );
     }
@@ -260,7 +264,12 @@ class _Paper extends StatelessWidget {
           if (i > 0) const SizedBox(height: 18),
           isText
               ? PaperText(game: game, only: slots, indent: slots.contains(0))
-              : EmptySlots(game: game, onDrop: ctl.dropOnSlot, only: slots),
+              : EmptySlots(
+                  game: game,
+                  onDrop: ctl.dropOnSlot,
+                  carrying: play.draggingCardId,
+                  only: slots,
+                ),
         ],
       ],
     );

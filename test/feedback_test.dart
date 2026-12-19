@@ -57,7 +57,7 @@ void main() {
       find.byKey(const ValueKey('slot_0')),
     );
     expect(activityLog.last!.text, contains('dropped p0s2'));
-    expect(activityLog.last!.text, contains('wrong'));
+    expect(activityLog.last!.text, contains('wrong box'));
 
     // One finger held still does nothing.
     final one = await tester.startGesture(const Offset(600, 780));

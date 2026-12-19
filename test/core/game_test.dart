@@ -25,7 +25,7 @@ void main() {
     final p = g.current;
     while (g.nextSlot(p) != null) {
       final s = g.nextSlot(p)!;
-      final r = g.dropOnSlot('p${p}s$s');
+      final r = g.dropOnSlot('p${p}s$s', slot: s);
       expect(r.ok, isTrue, reason: 'p${p}s$s');
       g = r.state;
     }
@@ -65,8 +65,32 @@ void main() {
     expect(starsFor(g.wrongDrops), 3);
   });
 
+  test('level 1: every empty box takes its own sentence, in any order; '
+      'another box sends the card back, no hint, no mistake', () {
+    var g = round(1).start();
+    expect(g.glowSlot(0), isNull);
+    expect(g.targetSlot('p0s2'), 2);
+    final wrong = g.dropOnSlot('p0s2', slot: 0); // Thesis on the Hook box
+    expect(wrong.ok, isFalse);
+    expect(wrong.hint, isNull);
+    expect(wrong.state.wrongDrops, 0);
+    expect(wrong.state.placed[0], isEmpty);
+    g = g.dropOnSlot('p0s2', slot: 2).state; // the thesis first
+    expect(g.filledSlots(0), {2});
+    expect(g.nextSlot(0), 0);
+    expect(g.targetSlot('p0s2'), isNull);
+    g = g.dropOnSlot('p0s0', slot: 0).state;
+    g = g.dropOnSlot('p0s1', slot: 1).state;
+    expect(
+      [for (final (s, c) in g.placedBySlot(0)) (s, c.id)],
+      [(0, 'p0s0'), (1, 'p0s1'), (2, 'p0s2')],
+    );
+    expect(g.isLevelDone, isTrue);
+    expect(g.wrongDrops, 0);
+  });
+
   test('a wrong type bounces back with the type’s job as the hint', () {
-    final g = round(1).start();
+    final g = round(2).start();
     final r = g.dropOnSlot('p0s2'); // Thesis on the Hook slot
     expect(r.ok, isFalse);
     expect(r.hint, contains('Thesis'));
@@ -89,7 +113,7 @@ void main() {
           ],
       ],
     );
-    final r = round(1, essay: custom).start().dropOnSlot('p0s1');
+    final r = round(2, essay: custom).start().dropOnSlot('p0s1');
     expect(r.hint, 'Custom!');
   });
 
@@ -181,16 +205,21 @@ void main() {
         [Sentence(text: 'A.'), Sentence(text: 'D1.'), Sentence(text: 'D2.')],
       ],
     );
-    GameState start(EssayTemplate tp) => Round.build(
+    GameState start(EssayTemplate tp, {int level = 2}) => Round.build(
       template: tp,
       essay: essay,
-      level: LevelSpec.of(1),
-    ).start().dropOnSlot('p0s0').state;
+      level: LevelSpec.of(level),
+    ).start().dropOnSlot('p0s0', slot: 0).state;
 
     expect(start(tpl).dropOnSlot('p0s2').ok, isTrue);
     final r = start(ordered).dropOnSlot('p0s2');
     expect(r.ok, isFalse);
     expect(r.hint, 'First things first.');
+
+    // Level 1: a card's box is its own, even among twins.
+    expect(start(tpl, level: 1).targetSlot('p0s2'), 2);
+    expect(start(tpl, level: 1).dropOnSlot('p0s2', slot: 1).ok, isFalse);
+    expect(start(tpl, level: 1).dropOnSlot('p0s2', slot: 2).ok, isTrue);
   });
 
   test('the shuffle is stable for a given essay and level', () {

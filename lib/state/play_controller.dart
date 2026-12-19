@@ -131,11 +131,13 @@ class PlayController extends Notifier<PlayState> {
   void focus(String? cardId) =>
       state = state.copyWith(focusedCardId: () => cardId);
 
-  void dropOnSlot(String cardId) {
+  /// [cardId] dropped on box [slot] of the current paragraph (on Level 1
+  /// any empty box takes drops; otherwise only the glowing one).
+  void dropOnSlot(String cardId, int slot) {
     final g = state.game;
-    final box = (g.nextSlot(g.current) ?? 0) + 1;
+    final box = slot + 1;
     _apply(
-      g.dropOnSlot(cardId),
+      g.dropOnSlot(cardId, slot: slot),
       cardId,
       '${g.template.paragraphs[g.current].name} box $box',
     );
@@ -146,6 +148,12 @@ class PlayController extends Notifier<PlayState> {
 
   void _apply(DropResult r, String cardId, String onto) {
     _log(r, cardId, onto);
+    if (!r.ok && r.hint == null) {
+      // Level 1, another box: the card just goes back, no wiggle, no hint,
+      // not a mistake (owner, 2026-12-18).
+      state = state.copyWith(draggingCardId: () => null);
+      return;
+    }
     if (!r.ok) {
       state = state.copyWith(
         game: r.state,
@@ -281,7 +289,11 @@ class PlayController extends Notifier<PlayState> {
         : card.sentence.text;
     activityLog.add(
       'dropped $cardId ($type, "$quote") on $onto: '
-      '${r.ok ? 'right' : 'wrong, hint "${r.hint}"'}'
+      '${r.ok
+          ? 'right'
+          : r.hint == null
+          ? 'wrong box, sent back'
+          : 'wrong, hint "${r.hint}"'}'
       '${r.paragraphDone ? '; paragraph done' : ''}'
       '${r.levelDone ? '; level done' : ''}',
     );

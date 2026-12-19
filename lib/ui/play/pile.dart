@@ -8,8 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/dashed_box.dart';
 
 /// The pile: sentence cards, slightly rotated; the dragged card lifts
-/// (DESIGN.md §3). Level 1 cards turn their color once picked up; the rest
-/// are white,
+/// (DESIGN.md §3). Level 1 cards wear their color; the rest are white,
 /// with transition words bold on Level 3. Level 5 adds the bin.
 class Pile extends StatefulWidget {
   const Pile({
@@ -145,18 +144,7 @@ class _DraggableCard extends StatelessWidget {
           width: width,
           child: Transform.scale(
             scale: 1.04,
-            child: game.round.level.colorOnPickUp
-                ? TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: kColorOnPickUp,
-                    builder: (context, t, _) => SentenceCard(
-                      card: card,
-                      game: game,
-                      lifted: true,
-                      color: t,
-                    ),
-                  )
-                : SentenceCard(card: card, game: game, lifted: true),
+            child: SentenceCard(card: card, game: game, lifted: true),
           ),
         ),
       ),
@@ -175,9 +163,6 @@ class _DraggableCard extends StatelessWidget {
   }
 }
 
-/// How long a picked-up Level 1 card takes to fill with its color.
-const kColorOnPickUp = Duration(seconds: 2);
-
 /// One sentence card, as it looks in the pile.
 class SentenceCard extends StatelessWidget {
   const SentenceCard({
@@ -186,12 +171,7 @@ class SentenceCard extends StatelessWidget {
     required this.game,
     this.lifted = false,
     this.fontSize = 18,
-    this.color = 0,
   });
-
-  /// Level 1: how far the card has filled with its color (0 in the pile,
-  /// up to 1 while carried).
-  final double color;
 
   final PlayCard card;
   final GameState game;
@@ -202,22 +182,19 @@ class SentenceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = game.round.level;
     final shade = TypeColors.of(game.template)[card.typeId];
-    final t = level.colorOnPickUp && !card.isDistractor ? color : 0.0;
+    final colored = level.coloredCards && !card.isDistractor;
     final (tip, rest) = card.sentence.split;
     final style = TextStyle(
       fontSize: fontSize,
       height: 1.35,
-      color: Color.lerp(Neutral.ink, shade.onFill, t),
+      color: colored ? shade.onFill : Neutral.ink,
     );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Color.lerp(Neutral.white, shade.fill, t),
+        color: colored ? shade.fill : Neutral.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Color.lerp(Neutral.cardEdge, shade.fill, t)!,
-          width: 2,
-        ),
+        border: colored ? null : Border.all(color: Neutral.cardEdge, width: 2),
         boxShadow: [
           BoxShadow(
             color: Neutral.shadow,

@@ -2,9 +2,9 @@ import 'package:essay_app/services/store.dart';
 import 'package:essay_app/services/store_memory.dart';
 import 'package:essay_app/state/play_controller.dart';
 import 'package:essay_app/state/providers.dart';
-import 'package:essay_app/ui/play/pile.dart';
 import 'package:essay_app/ui/play/play_screen.dart';
 import 'package:essay_app/ui/theme/app_theme.dart';
+import 'package:essay_app/ui/widgets/dashed_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,26 +85,26 @@ Future<ProviderContainer> pumpPlay(
 void main() {
   const key = (profileId: 'kid', essayId: 'libraries', level: 1);
 
-  testWidgets('level 1 at iPad size: a wrong drag bounces with a hint, '
-      'right drags fill the intro, and level done happens on the paper', (
+  testWidgets('level 1 at iPad size: a drag to another box just goes back, '
+      'the boxes fill in any order, and level done happens on the paper', (
     tester,
   ) async {
     final c = await pumpPlay(tester, key);
     expect(find.byKey(const ValueKey('paper_title')), findsOneWidget);
     expect(find.text('0 of 3'), findsOneWidget);
 
-    // Thesis onto the Hook slot: bounces back, hint, nothing placed.
+    // Thesis onto the Hook box: it goes back, with no hint and no mistake.
     await dragTo(
       tester,
       find.byKey(const ValueKey('card_p0s2')),
       find.byKey(const ValueKey('slot_0')),
     );
-    expect(find.byKey(const ValueKey('hint_text')), findsOneWidget);
-    expect(find.textContaining('Thesis'), findsWidgets);
+    expect(find.byKey(const ValueKey('hint_text')), findsNothing);
     expect(find.text('0 of 3'), findsOneWidget);
-    expect(c.read(playProvider(key)).bouncedCardId, 'p0s2');
+    expect(c.read(playProvider(key)).bouncedCardId, isNull);
+    expect(c.read(playProvider(key)).game.wrongDrops, 0);
 
-    for (var s = 0; s < 3; s++) {
+    for (final s in [2, 0, 1]) {
       await dragTo(
         tester,
         find.byKey(ValueKey('card_p0s$s')),
@@ -112,8 +112,6 @@ void main() {
       );
     }
     expect(find.text('3 of 3'), findsOneWidget);
-    // A right drop ends the bounce, so no card wiggles again later (memo 32).
-    expect(c.read(playProvider(key)).bouncedCardId, isNull);
 
     // The last paragraph has no quick cheer: the level-done cheer replaces
     // the pile, next to the finished paper, with the star sentence.
@@ -125,9 +123,9 @@ void main() {
     expect(find.byKey(const ValueKey('level_done_actions')), findsOneWidget);
     expect(find.byKey(const ValueKey('hint')), findsNothing);
 
-    // Finishing records stars for this child (one wrong drop: 2 stars).
+    // Finishing records stars for this child (no mistakes: 3 stars).
     final progress = await c.read(progressProvider('kid').future);
-    expect(progress.starsFor('libraries', 1), 2);
+    expect(progress.starsFor('libraries', 1), 3);
     expect(progress.isUnlocked('libraries', 2), isTrue);
 
     // Undo works from level done too: the last sentence goes back to the
@@ -136,15 +134,15 @@ void main() {
     await settle(tester);
     expect(find.byKey(const ValueKey('finished_paper')), findsNothing);
     expect(find.text('2 of 3'), findsOneWidget);
-    expect(find.byKey(const ValueKey('card_p0s2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('card_p0s1')), findsOneWidget);
     expect(
       (await c.read(progressProvider('kid').future)).starsFor('libraries', 1),
-      2,
+      3,
     );
     await dragTo(
       tester,
-      find.byKey(const ValueKey('card_p0s2')),
-      find.byKey(const ValueKey('slot_2')),
+      find.byKey(const ValueKey('card_p0s1')),
+      find.byKey(const ValueKey('slot_1')),
     );
     expect(find.byKey(const ValueKey('finished_paper')), findsOneWidget);
 
@@ -281,30 +279,59 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('level 1: a card is white in the pile and fills with its '
-      'color while carried', (tester) async {
-    await pumpPlay(tester, key);
-    Color fillOf(Finder f) =>
-        ((tester.widget<Container>(
-                  find
-                      .descendant(of: f, matching: find.byType(Container))
-                      .first,
-                )).decoration!
-                as BoxDecoration)
-            .color!;
+  testWidgets('level 1: the cards wear their colors, the boxes are grey, '
+      'and a carried card\'s box fills with its color', (tester) async {
+    final c = await pumpPlay(tester, key);
+    final colors = TypeColors.of(c.read(playProvider(key)).game.template);
+    DashedBox box(int s) => tester.widget<DashedBox>(
+      find.descendant(
+        of: find.byKey(ValueKey('slot_$s')),
+        matching: find.byType(DashedBox),
+      ),
+    );
     final card = find.byKey(const ValueKey('card_p0s0'));
-    expect(fillOf(card), Neutral.white);
+    final cardFill =
+        (tester
+                    .widget<Container>(
+                      find
+                          .descendant(
+                            of: card,
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color;
+    expect(cardFill, colors['hook'].fill);
+    for (final s in [0, 1, 2]) {
+      expect(box(s).fill, TypeShade.hidden.pale);
+      expect(box(s).glow, isNull);
+    }
+
     final g = await tester.startGesture(tester.getCenter(card));
     await g.moveBy(const Offset(-80, 0));
     await tester.pump();
     await g.moveBy(const Offset(-80, 0));
-    await tester.pump(const Duration(milliseconds: 100));
-    final lifted = find.byWidgetPredicate((w) => w is SentenceCard && w.lifted);
-    expect(tester.widget<SentenceCard>(lifted).color, lessThan(0.2));
-    await tester.pump(const Duration(milliseconds: 2100));
-    expect(tester.widget<SentenceCard>(lifted).color, 1);
+    // Grey, with no glow, for 2.5 s, so the child reads the boxes first.
+    await tester.pump(const Duration(milliseconds: 2400));
+    expect(box(0).fill, TypeShade.hidden.pale);
+    expect(box(0).glow, isNull);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(box(0).fill, isNot(TypeShade.hidden.pale));
+    expect(box(0).fill, isNot(colors['hook'].pale));
+    expect(box(0).glow, isNotNull);
+    await tester.pump(const Duration(milliseconds: 2000));
+    expect(box(0).fill, colors['hook'].pale);
+    expect(box(0).glow, colors['hook'].glow);
+    expect(box(1).fill, TypeShade.hidden.pale);
+    expect(box(2).glow, isNull);
+
+    // Let go away from the boxes: the card goes back, the box turns grey.
     await g.up();
     await settle(tester);
+    expect(box(0).fill, TypeShade.hidden.pale);
+    expect(find.text('0 of 3'), findsOneWidget);
     await unmount(tester);
   });
 
@@ -314,8 +341,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('Undo puts the last placed sentence back in the pile and '
-      'keeps the mistakes', (tester) async {
+  testWidgets('a wrong drag bounces with a hint; Undo puts the last placed '
+      'sentence back in the pile and keeps the mistakes', (tester) async {
+    const key = (profileId: 'kid', essayId: 'libraries', level: 2);
     final c = await pumpPlay(tester, key);
     expect(
       tester.widget<OutlinedButton>(find.byKey(const ValueKey('undo'))).enabled,
@@ -325,13 +353,18 @@ void main() {
       tester,
       find.byKey(const ValueKey('card_p0s1')),
       find.byKey(const ValueKey('slot_0')),
-    ); // wrong
+    ); // wrong: bounces back, with the type's job as a hint
+    expect(find.byKey(const ValueKey('hint_text')), findsOneWidget);
+    expect(find.textContaining('Background'), findsWidgets);
+    expect(c.read(playProvider(key)).bouncedCardId, 'p0s1');
     await dragTo(
       tester,
       find.byKey(const ValueKey('card_p0s0')),
       find.byKey(const ValueKey('slot_0')),
     );
     expect(find.text('1 of 3'), findsOneWidget);
+    // A right drop ends the bounce, so no card wiggles again later (memo 32).
+    expect(c.read(playProvider(key)).bouncedCardId, isNull);
     await tester.tap(find.byKey(const ValueKey('undo')));
     await settle(tester);
     expect(find.text('0 of 3'), findsOneWidget);

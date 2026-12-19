@@ -178,9 +178,9 @@ class GameState {
   /// The paragraph on the paper.
   final int current;
 
-  /// Paragraph index -> card ids placed, in slot order. Slots fill in
-  /// order, so the length is the index of the next empty slot.
-  final Map<int, List<String>> placed;
+  /// Paragraph index -> (slot, card id) for each sentence placed, in the
+  /// order they were placed.
+  final Map<int, List<(int, String)>> placed;
 
   /// Distractors dropped in the "Doesn't belong" bin.
   final Set<String> binned;
@@ -201,29 +201,40 @@ class GameState {
   /// Index of the next empty slot in [p], or null when it is full.
   /// Slots fill in the paragraph's fill order (usually left to right).
   int? nextSlot(int p) {
-    final n = placed[p]!.length;
-    final order = template.paragraphs[p].order;
-    return n < order.length ? order[n] : null;
+    final filled = filledSlots(p);
+    for (final s in template.paragraphs[p].order) {
+      if (!filled.contains(s)) return s;
+    }
+    return null;
   }
 
   /// The box that glows and takes drops: none in a body paragraph until its
   /// reason's creature is in the well. Matching first tells the child which
-  /// topic sentence to look for (owner, 2026-12-18).
-  int? glowSlot(int p) => needsReason(p) ? null : nextSlot(p);
+  /// topic sentence to look for (owner, 2026-12-18). None on Level 1,
+  /// where every empty box takes drops ([LevelSpec.anyBox]).
+  int? glowSlot(int p) =>
+      needsReason(p) || round.level.anyBox ? null : nextSlot(p);
 
-  /// The slots of [p] that hold a sentence.
-  Set<int> filledSlots(int p) =>
-      template.paragraphs[p].order.take(placed[p]?.length ?? 0).toSet();
-
-  /// [p]'s placed sentences as (slot, card), in essay (slot) order.
-  List<(int, PlayCard)> placedBySlot(int p) {
-    final order = template.paragraphs[p].order;
-    return [
-      for (final (i, id) in placed[p]!.indexed) (order[i], round.card(id)),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
+  /// Level 1: the box [cardId] goes in, which fills with its color while
+  /// it is carried: its own, while empty. Null for a card from elsewhere.
+  int? targetSlot(String cardId) {
+    final card = round.card(cardId);
+    if (card.isDistractor || card.paragraph != current) return null;
+    return filledSlots(current).contains(card.slot) ? null : card.slot;
   }
 
-  bool _isPlaced(String id) => placed.values.any((l) => l.contains(id));
+  /// The slots of [p] that hold a sentence.
+  Set<int> filledSlots(int p) => {
+    for (final (s, _) in placed[p] ?? const <(int, String)>[]) s,
+  };
+
+  /// [p]'s placed sentences as (slot, card), in essay (slot) order.
+  List<(int, PlayCard)> placedBySlot(int p) =>
+      [for (final (s, id) in placed[p]!) (s, round.card(id))]
+        ..sort((a, b) => a.$1.compareTo(b.$1));
+
+  bool _isPlaced(String id) =>
+      placed.values.any((l) => l.any((e) => e.$2 == id));
 
   /// Cards not yet placed or binned, in pile order.
   Iterable<PlayCard> get remaining =>
@@ -311,12 +322,19 @@ class GameState {
     return DropResult._(_copy(matched: {...matched, current}), ok: true);
   }
 
-  /// Drop [cardId] on the current paragraph's glowing slot.
-  DropResult dropOnSlot(String cardId) {
+  /// Drop [cardId] on the current paragraph's glowing slot, or, on Level 1,
+  /// on empty box [slot]. There any box but the card's [targetSlot] just
+  /// sends it back: no hint, not a mistake (owner, 2026-12-18).
+  DropResult dropOnSlot(String cardId, {int? slot}) {
     final card = round.card(cardId);
     if (needsReason(current)) {
       // Not a mistake: the creature comes first.
       return DropResult._(this, ok: false, hint: reasonHint);
+    }
+    if (round.level.anyBox) {
+      return slot != null && slot == targetSlot(cardId)
+          ? _place(slot, cardId)
+          : DropResult._(this, ok: false);
     }
     final s = nextSlot(current);
     if (s == null) return DropResult._(this, ok: false);
@@ -344,9 +362,13 @@ class GameState {
         hint: wrong,
       );
     }
-    final next = <int, List<String>>{
+    return _place(s, cardId);
+  }
+
+  DropResult _place(int slot, String cardId) {
+    final next = <int, List<(int, String)>>{
       ...placed,
-      current: List<String>.unmodifiable([...placed[current]!, cardId]),
+      current: List.unmodifiable([...placed[current]!, (slot, cardId)]),
     };
     return DropResult._(_copy(placed: next), ok: true);
   }
@@ -379,7 +401,7 @@ class GameState {
 
   GameState _copy({
     int? current,
-    Map<int, List<String>>? placed,
+    Map<int, List<(int, String)>>? placed,
     Set<String>? binned,
     Set<int>? matched,
     int? wrongDrops,
